@@ -1,0 +1,47 @@
+{
+  "name": "agent-utils",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Portafolio de micro-herramientas para agentes de IA, cobradas por uso con x402. Un solo Cloudflare Worker.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "deploy:dry": "wrangler deploy --dry-run --outdir dist",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "cf-typegen": "wrangler types",
+    "data:disposable": "node scripts/build-disposable-kv.ts && wrangler kv bulk put dist/disposable-kv.json --binding AGENT_KV --remote",
+    "data:disposable:build": "node scripts/build-disposable-kv.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.4.0",
+    "@x402/core": "^2.34.0",
+    "@x402/evm": "^2.34.0",
+    "@x402/extensions": "^2.34.0",
+    "@x402/hono": "^2.34.0",
+    "agents": "^0.37.1",
+    "chrono-node": "^2.10.3",
+    "cron-parser": "^5.11.0",
+    "hono": "^4.13.27",
+    "js-yaml": "^5.6.1",
+    "robots-parser": "^3.1.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.13.0",
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@types/js-yaml": "^4.0.9",
+    "disposable-email-domains": "^1.0.62",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.176.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.1": true,
+    "esbuild@0.28.2": true,
+    "workerd@1.20260815.1": true,
+    "workerd@1.20261216.1": true
+  }
+}

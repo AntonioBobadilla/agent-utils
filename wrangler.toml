@@ -1,0 +1,30 @@
+name = "agent-utils"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+# Lo pide el SDK de x402 (dependencias de viem). Si un día deja de hacer falta, quítalo.
+compatibility_flags = ["nodejs_compat"]
+
+[[kv_namespaces]]
+binding = "AGENT_KV"
+# Crea el namespace con:  npx wrangler kv namespace create AGENT_KV
+# y pega aquí el id que te devuelve.
+id = "REEMPLAZA_CON_TU_KV_ID"
+
+[triggers]
+# Diario a las 09:17 UTC: actualiza modelos LLM, datos EOL y dominios desechables en KV.
+crons = ["17 9 * * *"]
+
+[vars]
+# Red de cobro en formato CAIP-2.
+#   Testnet (desarrollo): eip155:84532  (Base Sepolia)
+#   Mainnet (producción): eip155:8453   (Base)
+X402_NETWORK = "eip155:84532"
+# El facilitador público de x402.org solo sirve para testnet.
+# Para mainnet hay que usar el facilitador de Coinbase (CDP) con sus llaves.
+FACILITATOR_URL = "https://x402.org/facilitator"
+# Tu wallet que recibe los USDC. No es secreta: es una dirección pública.
+WALLET_ADDRESS = "0x0000000000000000000000000000000000000000"
+SERVICE_NAME = "Agent Utils"
+PUBLIC_BASE_URL = "http://localhost:8787"
+# Tamaño máximo del body en bytes (se valida antes de cualquier lógica).
+MAX_BODY_BYTES = "65536"
