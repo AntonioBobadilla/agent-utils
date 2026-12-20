@@ -119,7 +119,8 @@ Licencia del proyecto: MIT (ver `LICENSE`). Licencias de las dependencias: todas
 | Agentic.Market | Pendiente | Toma su catálogo del Bazaar. |
 | Glama | Automático | Importa del registro oficial cada hora; su formulario lo dice y pide no llenarlo. Después se puede reclamar el listado con la cuenta de Glama. |
 | MCP.so | No publicado | Ya no tiene opción gratuita: USD 69 o 99, en un solo pago (20-dic-2026). |
-| Smithery, LobeHub | Pendiente | Smithery ahora es parte de Arcade y cambió su alta; LobeHub muestra servidores ligados a GitHub, así que probablemente pida un repositorio público. |
+| Smithery | No aplica | Ahora es parte de Arcade, una plataforma empresarial con catálogo propio; ya no acepta servidores de terceros. |
+| LobeHub | Pendiente | Se publica con su CLI oficial `lhm` (`@lobehub/market-cli`): `lhm login`, `lhm github connect`, `lhm plugin init` con la URL de `/mcp/dev` y `lhm plugin publish`. El login y la conexión con GitHub los hace el dueño en el navegador. |
 
 ## Decisión pospuesta: plan de pago de Workers
 

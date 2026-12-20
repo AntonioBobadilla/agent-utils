@@ -102,8 +102,8 @@ Ninguna llave privada está en el repositorio.
 | x402 Bazaar | **Pendiente.** Se cataloga solo cuando Coinbase liquida pagos, y el 402 ya trae el bloque `bazaar`. Tras el primer pago real todavía no aparecía entre 52,598 servicios. |
 | Agentic.Market | **Pendiente**: toma su catálogo del Bazaar. |
 | MCP.so | **No publicado**: solo tiene opciones de pago. |
-| Smithery | **Pendiente**: ahora es parte de Arcade y cambió su forma de alta. |
-| LobeHub | **Pendiente**: probablemente pide un repositorio público en GitHub. |
+| Smithery | **No aplica**: ahora es parte de Arcade, que ya no lista servidores de terceros. |
+| LobeHub | **Pendiente**: se publica con su CLI `lhm`, que pide iniciar sesión en LobeHub y conectar GitHub. |
 
 Hay al menos 5 proyectos más llamados "agent-utils" en el registro oficial, varios también de herramientas x402. Los listados se distinguen por el dominio.
 
@@ -113,7 +113,7 @@ Hay al menos 5 proyectos más llamados "agent-utils" en el registro oficial, var
 2. **Revisar el x402 Bazaar y Agentic.Market.** Si después de unos días la API no aparece, investigar por qué; puede hacer falta más de un pago o un cambio en los metadatos.
 3. **Reclamar el listado en Glama** cuando aparezca.
 4. ~~Crear el repositorio público en GitHub~~ Hecho el 20-dic-2026.
-5. **Smithery y LobeHub**, ahora que el repositorio existe.
+5. **LobeHub**, con su CLI `lhm` (pide iniciar sesión). Smithery quedó descartado porque ya no acepta servidores externos.
 6. **Actores de Apify** para las 2 o 3 herramientas con más uso.
 7. **Métricas:** montar el tablero semanal y agendar las revisiones de 90 días, 6 meses y 12 meses.
 
