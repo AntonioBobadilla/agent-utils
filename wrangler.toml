@@ -41,8 +41,9 @@ X402_NETWORK = "eip155:84532"
 # Para mainnet: FACILITATOR_URL = "https://api.cdp.coinbase.com/platform/v2/x402" y las llaves
 # CDP_API_KEY_ID y CDP_API_KEY_SECRET como secretos (npx wrangler secret put …).
 FACILITATOR_URL = "https://x402.org/facilitator"
-# Tu wallet que recibe los USDC. No es secreta: es una dirección pública.
-WALLET_ADDRESS = "0x0000000000000000000000000000000000000000"
+# Wallet propia (Rabby) que recibe los USDC. No es secreta: es una dirección pública. Para pasar
+# los fondos al banco se mandan por la red Base a un exchange, juntando varios pagos.
+WALLET_ADDRESS = "0x80E09369882126BaAbb5c7C2C1E044eCBd510717"
 SERVICE_NAME = "Agent Utils"
 PUBLIC_BASE_URL = "https://agent-utils.tblabs.workers.dev"
 # Tamaño máximo del body en bytes (se valida antes de cualquier lógica).
