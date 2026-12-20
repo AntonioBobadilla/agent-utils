@@ -6,7 +6,7 @@
 
 Agent Utils es un portafolio de 10 micro-herramientas para agentes de IA. Cada llamada se cobra con **x402** (USDC en Base), y todo corre en **un solo Cloudflare Worker**.
 
-**Fase actual:** lanzado en producción. La API cobra dinero real en Base mainnet, el primer pago real ya se liquidó, y los dos servidores MCP están publicados en el registro oficial de MCP. Falta que aparezca en los catálogos x402 (Bazaar y Agentic.Market), publicar en el resto de directorios y crear el repositorio público.
+**Fase actual:** lanzado en producción. La API cobra dinero real en Base mainnet, el primer pago real ya se liquidó, y los dos servidores MCP están publicados en el registro oficial de MCP. El código es público en GitHub. Falta que aparezca en los catálogos x402 (Bazaar y Agentic.Market) y publicar en el resto de directorios.
 
 | | |
 |---|---|
@@ -18,6 +18,7 @@ Agent Utils es un portafolio de 10 micro-herramientas para agentes de IA. Cada l
 | Servidores MCP | `https://agent-utils.dev/mcp/dev` y `https://agent-utils.dev/mcp/web` |
 | Registro oficial de MCP | `dev.agent-utils/dev-tools` y `dev.agent-utils/web-tools` (versión 0.1.0) |
 | Pruebas | 87, todas pasan (`npm test`, dentro de workerd) |
+| Código | https://github.com/AntonioBobadilla/agent-utils (público, licencia MIT) |
 
 ## Herramientas
 
@@ -60,6 +61,7 @@ Todo se hizo el 20 de diciembre de 2026.
 11. **Dominio propio.** Se compró `agent-utils.dev` en Cloudflare y se conectó al Worker.
 12. **Registro oficial de MCP.** Se publicaron los dos servidores con autenticación por dominio.
 13. **Historial limpio.** Se quitó el PDF del modelo de negocio del repositorio y de todo el historial de git.
+14. **Repositorio público.** Se publicó en https://github.com/AntonioBobadilla/agent-utils con licencia MIT. Los commits están firmados con el correo privado de GitHub (`…@users.noreply.github.com`).
 
 ## Decisiones y por qué
 
@@ -110,8 +112,8 @@ Hay al menos 5 proyectos más llamados "agent-utils" en el registro oficial, var
 1. **Revisar el cron diario.** Después de las 09:17 UTC, `last_sync` en `/health` debe dejar de ser `null`. Si sigue en `null`, el plan gratuito no alcanza: contratar el de pago (unos USD 5 al mes) o cargar los índices desde local. Ver la sección del plan de pago en el [README](../README.md).
 2. **Revisar el x402 Bazaar y Agentic.Market.** Si después de unos días la API no aparece, investigar por qué; puede hacer falta más de un pago o un cambio en los metadatos.
 3. **Reclamar el listado en Glama** cuando aparezca.
-4. **Crear el repositorio público en GitHub.** Lo piden LobeHub y quizá Smithery, y el plan lo contempla como canal para desarrolladores. Antes, decidir si los commits deben mostrar el nombre y correo del autor.
-5. **Smithery y LobeHub**, después del repositorio.
+4. ~~Crear el repositorio público en GitHub~~ Hecho el 20-dic-2026.
+5. **Smithery y LobeHub**, ahora que el repositorio existe.
 6. **Actores de Apify** para las 2 o 3 herramientas con más uso.
 7. **Métricas:** montar el tablero semanal y agendar las revisiones de 90 días, 6 meses y 12 meses.
 
