@@ -4,6 +4,8 @@ Portafolio de 10 micro-herramientas deterministas (las 10 implementadas) para ag
 
 **Desplegado (Base mainnet, USDC real, desde el 20-dic-2026):** https://agent-utils.dev (respaldo: https://agent-utils.tblabs.workers.dev). Cobra con el facilitador de Coinbase (CDP) a la wallet propia `0x80E09369882126BaAbb5c7C2C1E044eCBd510717` (Rabby).
 
+**Estado, decisiones y pendientes:** [docs/ESTADO.md](docs/ESTADO.md).
+
 ## Arrancar en local
 
 ```bash
@@ -137,4 +139,4 @@ Las otras herramientas (#1, #2, #8, #9 y #10) no llaman a terceros y funcionan i
 - Cargar los índices de #5 y #7 a KV desde la máquina local con un script, como ya se hace con los dominios desechables, y quitar la sincronización del cron.
 - Bajar los máximos por lote de #3, #4 y #6 para no pasar de 50 subpeticiones.
 
-**Cuándo decidir:** antes del pago de prueba de punta a punta si se quiere probar #5 y #7 desplegados, y a más tardar antes de pasar a mainnet.
+**Cuándo decidir:** en cuanto se sepa si el cron diario corre (ver `last_sync` en `/health`); la API ya está en mainnet.

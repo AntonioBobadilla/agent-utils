@@ -1,0 +1,141 @@
+# Estado del proyecto
+
+Última actualización: 20 de diciembre de 2026.
+
+## Resumen
+
+Agent Utils es un portafolio de 10 micro-herramientas para agentes de IA. Cada llamada se cobra con **x402** (USDC en Base), y todo corre en **un solo Cloudflare Worker**.
+
+**Fase actual:** lanzado en producción. La API cobra dinero real en Base mainnet, el primer pago real ya se liquidó, y los dos servidores MCP están publicados en el registro oficial de MCP. Falta que aparezca en los catálogos x402 (Bazaar y Agentic.Market), publicar en el resto de directorios y crear el repositorio público.
+
+| | |
+|---|---|
+| API | https://agent-utils.dev (respaldo: https://agent-utils.tblabs.workers.dev) |
+| Red de cobro | Base mainnet (`eip155:8453`), USDC |
+| Facilitador | Coinbase (CDP), `https://api.cdp.coinbase.com/platform/v2/x402` |
+| Precio | USD 0.002 por llamada, las 10 herramientas |
+| Wallet que cobra | `0x80E09369882126BaAbb5c7C2C1E044eCBd510717` (Rabby, propia) |
+| Servidores MCP | `https://agent-utils.dev/mcp/dev` y `https://agent-utils.dev/mcp/web` |
+| Registro oficial de MCP | `dev.agent-utils/dev-tools` y `dev.agent-utils/web-tools` (versión 0.1.0) |
+| Pruebas | 87, todas pasan (`npm test`, dentro de workerd) |
+
+## Herramientas
+
+Todas cuestan USD 0.002 por llamada y tienen una demo gratuita en `POST /v1/demo/:tool`.
+
+| # | Endpoint | Herramienta MCP | Servidor MCP | Qué hace |
+|---|---|---|---|---|
+| 1 | `/v1/cron` | `cron_next_runs` | dev | Próximas ejecuciones de una expresión cron en una zona horaria |
+| 2 | `/v1/natural-date` | `parse_natural_date` | web | Fechas en lenguaje natural (inglés y español) a ISO 8601 |
+| 3 | `/v1/crawl-permission` | `check_crawl_permission` | web | Si robots.txt permite rastrear una URL, con crawl-delay y señales de exclusión de IA |
+| 4 | `/v1/packages` | `check_packages` | dev | Estado de paquetes de npm y PyPI por lote |
+| 5 | `/v1/llm-models` | `check_llm_models` | dev | Si un ID de modelo LLM existe y está activo (datos de models.dev) |
+| 6 | `/v1/email` | `validate_emails` | web | Sintaxis, registros MX y dominios desechables, por lote |
+| 7 | `/v1/eol` | `check_eol_versions` | dev | Versiones de runtimes, frameworks y bases de datos al final de su soporte (endoflife.date) |
+| 8 | `/v1/hidden-unicode` | `scan_hidden_unicode` | dev | Caracteres invisibles e instrucciones ocultas en texto |
+| 9 | `/v1/github-actions-lint` | `lint_github_actions` | dev | Linter de seguridad para workflows de GitHub Actions |
+| 10 | `/v1/postgres-rls-lint` | `lint_postgres_rls` | dev | Linter de RLS para SQL de Postgres y Supabase |
+
+Endpoints gratuitos: `/`, `/health`, `/openapi.json`, `/llms.txt`, `/v1/demo/:tool` y `/.well-known/mcp-registry-auth`.
+
+## Cronología
+
+Todo se hizo el 20 de diciembre de 2026.
+
+1. **Núcleo y herramientas.** Se construyó el registro único de herramientas (`defineTool()`), del que salen el cobro x402, OpenAPI, `llms.txt`, MCP y la demo. Después se implementaron las 10 herramientas con sus pruebas.
+2. **Repositorio git.** Se inicializó con la rama `main`, sin remoto.
+3. **Funciones de producción:**
+   - cuota gratuita de 100 llamadas al día por IP;
+   - límite de 30 peticiones por minuto en la demo;
+   - fuente y fecha en las respuestas que usan datos de terceros;
+   - pruebas de punta a punta de MCP;
+   - firma del JWT de Coinbase con WebCrypto.
+4. **Despliegue en testnet.** Se creó el KV, se cargó la lista de dominios desechables (121,581) y se registró el subdominio `tblabs.workers.dev`.
+5. **Primer pago en testnet.** Se pagaron 0.0005 USDC de prueba en Base Sepolia con el facilitador público de x402.org ([tx](https://sepolia.basescan.org/tx/0x4b766ab75d7d5a625c72e0f8e241d795e06e76b036bdb3bad2740057fced4a91)).
+6. **Llaves de Coinbase.** Se probaron contra el facilitador de Coinbase en testnet. Rechazó pagos de 0.0005 (`amount_too_low`) y aceptó 0.001 ([tx](https://sepolia.basescan.org/tx/0x4f13b399206c722e32dcfd59a50253487c1918a0c11a752b567faf8cc696a265)).
+7. **Precios.** Todas las herramientas subieron a USD 0.002.
+8. **Wallet de cobro.** Se cambió la dirección de depósito de un exchange por una wallet propia (Rabby), probada en testnet ([tx](https://sepolia.basescan.org/tx/0x36bc4519fbfe1f0dfa23e31d5811265637410a30e4aa41cffb6e9710f35ddfa0)).
+9. **Paso a mainnet.** Red Base y facilitador de Coinbase.
+10. **Primer pago real.** 0.002 USDC en Base, de la wallet pagadora de prueba a la de Rabby, con el gas pagado por Coinbase ([tx](https://basescan.org/tx/0x2fcabae3f8d720b0265a2f0c0c6a35e6d7ae6ba96fb25d6a5fb44e0ed094190a)).
+11. **Dominio propio.** Se compró `agent-utils.dev` en Cloudflare y se conectó al Worker.
+12. **Registro oficial de MCP.** Se publicaron los dos servidores con autenticación por dominio.
+13. **Historial limpio.** Se quitó el PDF del modelo de negocio del repositorio y de todo el historial de git.
+
+## Decisiones y por qué
+
+| Decisión | Por qué |
+|---|---|
+| Un solo Worker para las 10 herramientas | El costo marginal de cada herramienta es casi cero y hay una sola base de código que mantener. |
+| Facilitador de Coinbase en mainnet | El público de x402.org solo admite testnets (no `eip155:8453`). El de Coinbase da gratis las primeras 1,000 transacciones del mes y alimenta el x402 Bazaar. |
+| USD 0.002 por llamada, igual para todas | Coinbase rechaza 0.0005 y cobra USD 0.001 por transacción después de 1,000 al mes; a 0.002 quedan 0.001 de margen. |
+| JWT de Coinbase firmado con WebCrypto | El paquete oficial depende del SDK completo de Coinbase (zod 3 y dependencias de Node), que no corre bien en Workers. |
+| Wallet propia (Rabby) en lugar de la dirección de un exchange | Los exchanges no acreditan depósitos tan pequeños y pueden perderse; además, la dirección de un exchange queda ligada a una cuenta verificada. Los fondos se juntan en la wallet y se mandan al exchange de vez en cuando, por la red Base. |
+| Dominio propio `agent-utils.dev` | Desacopla la URL de Cloudflare, evita los bloqueos que sufre `workers.dev` y fija el nombre en el registro oficial de MCP (`dev.agent-utils/…`). |
+| Autenticación por dominio en el registro de MCP | El nombre queda ligado al dominio y no a una cuenta de GitHub, y se puede publicar sin iniciar sesión. |
+| No pagar MCP.so | Ya no tiene opción gratuita (USD 69 o 99), y no se justifica con los ingresos esperados. |
+| Plan gratuito de Workers por ahora | En la prueba real, #5 y #7 funcionaron en el plan gratuito. Falta confirmar el cron diario. |
+
+## Infraestructura y cuentas
+
+Ninguna llave privada está en el repositorio.
+
+| Qué | Dónde |
+|---|---|
+| Worker `agent-utils` | Cloudflare, subdominio `tblabs.workers.dev` y dominio `agent-utils.dev` |
+| KV `AGENT_KV` | Índices de models.dev y endoflife.date, cachés, lista de dominios desechables |
+| Durable Object `FreeQuota` | Cuota gratuita por IP |
+| Rate limit `DEMO_LIMITER` | 30 peticiones por minuto por IP en la demo |
+| Cron diario | 09:17 UTC: sincroniza models.dev y endoflife.date |
+| Llaves de Coinbase | Secretos del Worker `CDP_API_KEY_ID` y `CDP_API_KEY_SECRET` (llave Ed25519 sin permisos sobre ninguna cuenta) |
+| Llave del registro de MCP | Privada en `.env.local` (`MCP_REGISTRY_PRIVATE_KEY`); la pública está en `wrangler.toml` (`MCP_REGISTRY_AUTH`) |
+| Wallet pagadora de prueba | `0x99984BBcDBD18C39446ABDd56dd8DAdD32A50D34`, llave en `.env.local` (`TEST_PAYER_PRIVATE_KEY`). Le quedan unos 4.80 USDC en Base para pruebas. Solo para pruebas: su llave está en texto plano. |
+| Wallet que cobra | `0x80E09369882126BaAbb5c7C2C1E044eCBd510717` (Rabby). Su frase de recuperación la guarda el dueño, fuera del proyecto. |
+
+## Directorios
+
+| Directorio | Estado |
+|---|---|
+| Registro oficial de MCP | **Publicado**: `dev.agent-utils/dev-tools` y `dev.agent-utils/web-tools` |
+| Glama | **Automático**: importa del registro oficial cada hora. Cuando aparezca, reclamar el listado con la cuenta de Glama. |
+| x402 Bazaar | **Pendiente.** Se cataloga solo cuando Coinbase liquida pagos, y el 402 ya trae el bloque `bazaar`. Tras el primer pago real todavía no aparecía entre 52,598 servicios. |
+| Agentic.Market | **Pendiente**: toma su catálogo del Bazaar. |
+| MCP.so | **No publicado**: solo tiene opciones de pago. |
+| Smithery | **Pendiente**: ahora es parte de Arcade y cambió su forma de alta. |
+| LobeHub | **Pendiente**: probablemente pide un repositorio público en GitHub. |
+
+Hay al menos 5 proyectos más llamados "agent-utils" en el registro oficial, varios también de herramientas x402. Los listados se distinguen por el dominio.
+
+## Pendientes
+
+1. **Revisar el cron diario.** Después de las 09:17 UTC, `last_sync` en `/health` debe dejar de ser `null`. Si sigue en `null`, el plan gratuito no alcanza: contratar el de pago (unos USD 5 al mes) o cargar los índices desde local. Ver la sección del plan de pago en el [README](../README.md).
+2. **Revisar el x402 Bazaar y Agentic.Market.** Si después de unos días la API no aparece, investigar por qué; puede hacer falta más de un pago o un cambio en los metadatos.
+3. **Reclamar el listado en Glama** cuando aparezca.
+4. **Crear el repositorio público en GitHub.** Lo piden LobeHub y quizá Smithery, y el plan lo contempla como canal para desarrolladores. Antes, decidir si los commits deben mostrar el nombre y correo del autor.
+5. **Smithery y LobeHub**, después del repositorio.
+6. **Actores de Apify** para las 2 o 3 herramientas con más uso.
+7. **Métricas:** montar el tablero semanal y agendar las revisiones de 90 días, 6 meses y 12 meses.
+
+## Limitaciones conocidas
+
+- **#5 Modelos LLM:** models.dev no publica fechas de retiro, así que `retirement_date` siempre es `null`. Un modelo que ya no aparece sale como `unknown`.
+- **#6 Email:** `ok` no garantiza que el buzón exista, porque no se habla SMTP con el servidor.
+- **#10 RLS:** analiza un archivo a la vez. Si RLS se activa en otra migración, la tabla sale como faltante.
+- **Plan gratuito de Workers:** límite de 50 subpeticiones por petición. Lotes grandes sin caché en #3, #4 y #6 pueden rebasarlo.
+- **Cuota gratuita:** solo aplica a REST; en MCP todas las llamadas se cobran.
+
+## Operación
+
+```
+npm test                              # pruebas (siempre en testnet con el facilitador público)
+npm run typecheck
+npx wrangler deploy                   # despliega a agent-utils.dev
+npm run pay:test -- --mainnet         # pago real de 0.002 USDC con la wallet pagadora de prueba
+npm run pay:test -- --mainnet --sign-only   # el mismo flujo, sin pagar
+npm run mcp:publish                   # publica en el registro oficial (subir "version" en package.json antes)
+npm run data:disposable               # recarga la lista de dominios desechables en KV
+```
+
+**Notas prácticas:**
+- **Reloj de la máquina:** el reloj local iba unos 34 segundos adelantado. El registro de MCP solo acepta ±15 s, así que `scripts/mcp-registry.ts` usa la hora del propio registro.
+- **Faucet de Circle:** viene preseleccionada Arc Testnet. Para pruebas hay que elegir Base Sepolia.
+- **Retiros a la wallet pagadora:** al mandar USDC desde un exchange hay que elegir la red **Base** y confirmar que el contrato del token termine en `…2913` (USDC oficial en Base).
