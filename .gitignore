@@ -7,3 +7,6 @@ dist/
 
 # Documentos privados (modelo de negocio)
 *.pdf
+
+# Bitácora y respaldos privados: nunca se suben
+privado/
