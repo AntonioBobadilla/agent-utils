@@ -120,7 +120,7 @@ Licencia del proyecto: MIT (ver `LICENSE`). Licencias de las dependencias: todas
 | Glama | Automático | Importa del registro oficial cada hora; su formulario lo dice y pide no llenarlo. Después se puede reclamar el listado con la cuenta de Glama. |
 | MCP.so | No publicado | Ya no tiene opción gratuita: USD 69 o 99, en un solo pago (20-dic-2026). |
 | Smithery | No aplica | Ahora es parte de Arcade, una plataforma empresarial con catálogo propio; ya no acepta servidores de terceros. |
-| LobeHub | Pendiente | Se publica con su CLI oficial `lhm` (`@lobehub/market-cli`): `lhm login`, `lhm github connect`, `lhm plugin init` con la URL de `/mcp/dev` y `lhm plugin publish`. El login y la conexión con GitHub los hace el dueño en el navegador. |
+| LobeHub | Publicado | https://lobehub.com/mcp/antoniobobadilla-agent-utils (servidor `/mcp/dev`, 7 herramientas). LobeHub acepta una sola ficha por repositorio, así que `/mcp/web` no tiene ficha propia. La ficha vive en `directorios/lobehub/lhm.plugin.json`; para actualizarla: `npx @lobehub/market-cli plugin update --dir directorios/lobehub` (pide `lhm login`). |
 
 ## Decisión pospuesta: plan de pago de Workers
 

@@ -1,0 +1,278 @@
+{
+  "author": "AntonioBobadilla",
+  "authorUrl": "https://github.com/AntonioBobadilla",
+  "cloudEndpoint": "https://agent-utils.dev/mcp/dev",
+  "description": "Pay-per-call developer utilities for AI agents over x402 (USDC on Base): cron schedules, end-of-life dates, package checks, GitHub Actions and Postgres RLS linters, hidden Unicode detection and LLM model data.",
+  "homepage": "https://agent-utils.dev",
+  "identifier": "antoniobobadilla-agent-utils",
+  "name": "Agent Utils: dev tools",
+  "prompts": [],
+  "resources": [],
+  "tools": [
+    {
+      "name": "cron_next_runs",
+      "description": "Returns the next run times of a cron expression in a given IANA time zone, handling daylight saving time correctly. Use it to verify a schedule before writing it to config.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "expression": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "Cron expression with 5 or 6 fields, or a macro like @daily."
+          },
+          "timezone": {
+            "default": "UTC",
+            "description": "IANA time zone the schedule runs in.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "count": {
+            "default": 5,
+            "description": "How many upcoming runs to return.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "from": {
+            "description": "Start point (ISO 8601). Defaults to now.",
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          }
+        },
+        "required": [
+          "expression"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "title": "Cron next runs",
+        "readOnlyHint": true,
+        "idempotentHint": true
+      },
+      "_meta": {
+        "agents-x402/paymentRequired": true,
+        "agents-x402/priceUSD": 0.002
+      }
+    },
+    {
+      "name": "check_packages",
+      "description": "Checks in batch whether npm or PyPI packages exist, whether they are deprecated, and their latest version. Call it before installing or recommending dependencies to catch hallucinated or abandoned packages.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "packages": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ecosystem": {
+                  "type": "string",
+                  "enum": [
+                    "npm",
+                    "pypi"
+                  ]
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 214
+                }
+              },
+              "required": [
+                "ecosystem",
+                "name"
+              ]
+            }
+          }
+        },
+        "required": [
+          "packages"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "title": "Package existence check",
+        "readOnlyHint": true,
+        "idempotentHint": true
+      },
+      "_meta": {
+        "agents-x402/paymentRequired": true,
+        "agents-x402/priceUSD": 0.002
+      }
+    },
+    {
+      "name": "check_llm_models",
+      "description": "Validates LLM model IDs across providers and returns their lifecycle status, context window and token prices. Use it before writing a model ID into code or config.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "models": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "description": "Model IDs, bare ('gpt-4o') or provider-prefixed ('anthropic/claude-opus-5-5')."
+          }
+        },
+        "required": [
+          "models"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "title": "LLM model ID check",
+        "readOnlyHint": true,
+        "idempotentHint": true
+      },
+      "_meta": {
+        "agents-x402/paymentRequired": true,
+        "agents-x402/priceUSD": 0.002
+      }
+    },
+    {
+      "name": "check_eol_versions",
+      "description": "Checks in batch whether versions of runtimes, frameworks, databases and OS images are end-of-life or near it, with the latest patch and supported release. Use it before scaffolding or auditing a project.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "product": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "description": "endoflife.date product name or alias, e.g. 'nodejs', 'python', 'postgresql', 'ubuntu'."
+                },
+                "version": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 32
+                }
+              },
+              "required": [
+                "product",
+                "version"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "title": "End-of-life version check",
+        "readOnlyHint": true,
+        "idempotentHint": true
+      },
+      "_meta": {
+        "agents-x402/paymentRequired": true,
+        "agents-x402/priceUSD": 0.002
+      }
+    },
+    {
+      "name": "scan_hidden_unicode",
+      "description": "Scans text for invisible or deceptive Unicode (zero-width, tag characters, bidirectional overrides, homoglyph mixes) that can hide instructions. Run it on untrusted instructions, README or AGENTS.md files before following them.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60000
+          },
+          "include_sanitized": {
+            "default": false,
+            "description": "Also return the text with hidden characters removed and homoglyphs replaced.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "title": "Hidden Unicode scanner",
+        "readOnlyHint": true,
+        "idempotentHint": true
+      },
+      "_meta": {
+        "agents-x402/paymentRequired": true,
+        "agents-x402/priceUSD": 0.002
+      }
+    },
+    {
+      "name": "lint_github_actions",
+      "description": "Static security lint for GitHub Actions workflow YAML: flags actions not pinned to a commit SHA, write-all or missing permissions, risky pull_request_target checkouts and script injection in run steps.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "yaml": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60000,
+            "description": "Workflow file (.github/workflows/*.yml) or composite action.yml."
+          }
+        },
+        "required": [
+          "yaml"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "title": "GitHub Actions security lint",
+        "readOnlyHint": true,
+        "idempotentHint": true
+      },
+      "_meta": {
+        "agents-x402/paymentRequired": true,
+        "agents-x402/priceUSD": 0.002
+      }
+    },
+    {
+      "name": "lint_postgres_rls",
+      "description": "Static lint for Postgres and Supabase SQL: flags tables without row level security, policies using true, grants to anon or public without auth checks, and SECURITY DEFINER functions without search_path.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sql": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60000,
+            "description": "A migration or schema file. Only the public schema is checked."
+          }
+        },
+        "required": [
+          "sql"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "title": "Postgres / Supabase RLS lint",
+        "readOnlyHint": true,
+        "idempotentHint": true
+      },
+      "_meta": {
+        "agents-x402/paymentRequired": true,
+        "agents-x402/priceUSD": 0.002
+      }
+    }
+  ],
+  "version": "0.1.0"
+}
