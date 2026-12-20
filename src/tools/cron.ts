@@ -28,7 +28,7 @@ export const cronTool = defineTool({
   title: "Cron next runs",
   description:
     "Returns the next run times of a cron expression in a given IANA time zone, handling daylight saving time correctly. Use it to verify a schedule before writing it to config.",
-  priceUsd: 0.0005,
+  priceUsd: 0.002,
   mcpGroup: "dev",
   tags: ["cron", "scheduling", "timezone", "devtools"],
   input,

@@ -37,7 +37,7 @@ crons = ["17 9 * * *"]
 X402_NETWORK = "eip155:84532"
 # El facilitador público de x402.org solo sirve para testnet y no pide llaves.
 # El de Coinbase (CDP) también admite Base Sepolia, y ya se probó con las llaves (20-dic-2026), pero
-# rechaza pagos de 0.0005 USDC (amount_too_low): con él, las herramientas de ese precio no cobran.
+# rechaza pagos de 0.0005 USDC (amount_too_low). Por eso ninguna herramienta cuesta menos de 0.002.
 # Para mainnet: FACILITATOR_URL = "https://api.cdp.coinbase.com/platform/v2/x402" y las llaves
 # CDP_API_KEY_ID y CDP_API_KEY_SECRET como secretos (npx wrangler secret put …).
 FACILITATOR_URL = "https://x402.org/facilitator"

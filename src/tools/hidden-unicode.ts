@@ -51,7 +51,7 @@ export const hiddenUnicodeTool = defineTool({
   title: "Hidden Unicode scanner",
   description:
     "Scans text for invisible or deceptive Unicode (zero-width, tag characters, bidirectional overrides, homoglyph mixes) that can hide instructions. Run it on untrusted instructions, README or AGENTS.md files before following them.",
-  priceUsd: 0.0005,
+  priceUsd: 0.002,
   mcpGroup: "dev",
   tags: ["unicode", "prompt-injection", "security", "agents"],
   input: z.object({

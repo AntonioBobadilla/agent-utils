@@ -50,7 +50,7 @@ export const naturalDateTool = defineTool({
   title: "Natural language date parser",
   description:
     "Converts natural language date expressions in English or Spanish (e.g. 'next Tuesday at 3pm') into exact ISO 8601 timestamps in a given IANA time zone. Use it instead of computing dates yourself when scheduling or setting reminders.",
-  priceUsd: 0.0005,
+  priceUsd: 0.002,
   mcpGroup: "web",
   tags: ["dates", "scheduling", "timezone", "nlp"],
   input: z.object({

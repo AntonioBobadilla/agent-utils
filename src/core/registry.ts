@@ -47,7 +47,7 @@ export function defineTool<I extends z.ZodObject, O extends z.ZodType>(def: Tool
   return def;
 }
 
-/** Precio con formato que acepta el middleware x402 ("$0.0005"). */
+/** Precio con formato que acepta el middleware x402 ("$0.002"). */
 export function priceString(priceUsd: number): string {
   return `$${priceUsd.toString()}`;
 }

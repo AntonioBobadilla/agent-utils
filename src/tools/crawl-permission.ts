@@ -60,7 +60,7 @@ export const crawlPermissionTool = defineTool({
   title: "Crawl permission check",
   description:
     "Checks whether URLs may be fetched by a given user agent according to the site's robots.txt, and reports crawl-delay and AI opt-out signals. Call it before fetching or scraping a page.",
-  priceUsd: 0.0005,
+  priceUsd: 0.002,
   mcpGroup: "web",
   tags: ["robots.txt", "crawling", "scraping", "compliance-signals"],
   input: z.object({
