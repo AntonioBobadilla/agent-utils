@@ -34,13 +34,13 @@ crons = ["17 9 * * *"]
 # Red de cobro en formato CAIP-2.
 #   Testnet (desarrollo): eip155:84532  (Base Sepolia)
 #   Mainnet (producción): eip155:8453   (Base)
-X402_NETWORK = "eip155:84532"
-# El facilitador público de x402.org solo sirve para testnet y no pide llaves.
-# El de Coinbase (CDP) también admite Base Sepolia, y ya se probó con las llaves (20-dic-2026), pero
-# rechaza pagos de 0.0005 USDC (amount_too_low). Por eso ninguna herramienta cuesta menos de 0.002.
-# Para mainnet: FACILITATOR_URL = "https://api.cdp.coinbase.com/platform/v2/x402" y las llaves
-# CDP_API_KEY_ID y CDP_API_KEY_SECRET como secretos (npx wrangler secret put …).
-FACILITATOR_URL = "https://x402.org/facilitator"
+X402_NETWORK = "eip155:8453"
+# Facilitador de Coinbase (CDP). Pide las llaves CDP_API_KEY_ID y CDP_API_KEY_SECRET como secretos
+# (npx wrangler secret put …); ya están guardadas. Rechaza pagos de 0.0005 USDC (amount_too_low), por
+# eso ninguna herramienta cuesta menos de 0.002. Cobra USD 0.001 por transacción después de 1,000 al mes.
+# Para volver a testnet: X402_NETWORK = "eip155:84532" y FACILITATOR_URL = "https://x402.org/facilitator"
+# (el público, sin llaves; el de CDP también admite Base Sepolia).
+FACILITATOR_URL = "https://api.cdp.coinbase.com/platform/v2/x402"
 # Wallet propia (Rabby) que recibe los USDC. No es secreta: es una dirección pública. Para pasar
 # los fondos al banco se mandan por la red Base a un exchange, juntando varios pagos.
 WALLET_ADDRESS = "0x80E09369882126BaAbb5c7C2C1E044eCBd510717"

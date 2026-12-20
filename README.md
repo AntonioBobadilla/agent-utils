@@ -2,7 +2,7 @@
 
 Portafolio de 10 micro-herramientas deterministas (las 10 implementadas) para agentes de IA, cobradas por uso con **x402** (USDC en Base), en **un solo Cloudflare Worker**.
 
-**Desplegado (testnet):** https://agent-utils.tblabs.workers.dev
+**Desplegado (Base mainnet, USDC real, desde el 20-dic-2026):** https://agent-utils.tblabs.workers.dev. Cobra con el facilitador de Coinbase (CDP) a la wallet propia `0x80E09369882126BaAbb5c7C2C1E044eCBd510717` (Rabby).
 
 ## Arrancar en local
 
@@ -25,16 +25,17 @@ curl -i -X POST http://localhost:8787/v1/cron -H 'content-type: application/json
   -d '{"expression":"0 9 * * 1-5","timezone":"America/Mexico_City"}'                      # → 402 con PAYMENT-REQUIRED
 ```
 
-## Pago de prueba (Base Sepolia)
+## Pago de prueba
 
 ```
 npm run pay:wallet                 # crea una wallet de prueba; la llave queda en .env.local (excluido de git)
 npm run pay:test -- --sign-only    # 402 y firma, sin mandar el pago: no gasta nada
 npm run pay:test                   # paga una llamada a /v1/cron en la API desplegada
 npm run pay:test -- eol            # u otra herramienta; --url http://localhost:8787 para local
+npm run pay:test -- --mainnet      # paga con USDC REAL en Base (la API desplegada está en mainnet)
 ```
 
-La wallet solo necesita USDC de Base Sepolia (https://faucet.circle.com), no ETH: el pago es una firma y el facilitador paga el gas. El script solo paga en Base Sepolia, nunca más de 0.01 USDC por llamada, y manda `x-free-quota: skip` para que la cuota gratuita no lo intercepte. En el faucet hay que elegir la red **Base Sepolia**: viene preseleccionada Arc Testnet.
+La wallet solo necesita USDC de Base Sepolia (https://faucet.circle.com), no ETH: el pago es una firma y el facilitador paga el gas. Sin `--mainnet` el script solo paga en Base Sepolia, y con `--mainnet` solo en Base; nunca más de 0.01 USDC por llamada. Como la API desplegada ya está en mainnet, sin `--mainnet` el script se detiene antes de pagar; para probar en testnet hay que correr la API local (`npm run dev`, con `X402_NETWORK` y `FACILITATOR_URL` de testnet en `.dev.vars`) y usar `--url`. El script manda `x-free-quota: skip` para que la cuota gratuita no lo intercepte. En el faucet hay que elegir la red **Base Sepolia**: viene preseleccionada Arc Testnet.
 
 ## Estructura
 
@@ -96,19 +97,20 @@ Licencias: todas MIT o Apache-2.0. Fuentes de datos: models.dev (MIT), endoflife
 
 ## Pendientes antes de producción
 
-- **Facilitador de mainnet:** el de x402.org solo sirve para testnet. Para Base mainnet: crear una llave de API en el portal de CDP, guardarla con `npx wrangler secret put CDP_API_KEY_ID` y `npx wrangler secret put CDP_API_KEY_SECRET`, y en `wrangler.toml` poner `X402_NETWORK = "eip155:8453"` y `FACILITATOR_URL = "https://api.cdp.coinbase.com/platform/v2/x402"`. El JWT que pide CDP se firma con WebCrypto en `src/core/facilitator.ts` (mismo formato que el SDK oficial, sin depender de `@coinbase/x402` ni de `@coinbase/cdp-sdk`). Las llaves ya están guardadas como secretos del Worker, y el 20-dic-2026 se probaron contra CDP en Base Sepolia: un pago de 0.001 USDC se liquidó ([tx](https://sepolia.basescan.org/tx/0x4f13b399206c722e32dcfd59a50253487c1918a0c11a752b567faf8cc696a265)).
+- **Facilitador de mainnet (hecho el 20-dic-2026):** el de x402.org solo sirve para testnet. Para Base mainnet: crear una llave de API en el portal de CDP, guardarla con `npx wrangler secret put CDP_API_KEY_ID` y `npx wrangler secret put CDP_API_KEY_SECRET`, y en `wrangler.toml` poner `X402_NETWORK = "eip155:8453"` y `FACILITATOR_URL = "https://api.cdp.coinbase.com/platform/v2/x402"`. El JWT que pide CDP se firma con WebCrypto en `src/core/facilitator.ts` (mismo formato que el SDK oficial, sin depender de `@coinbase/x402` ni de `@coinbase/cdp-sdk`). Las llaves ya están guardadas como secretos del Worker, y el 20-dic-2026 se probaron contra CDP en Base Sepolia: un pago de 0.001 USDC se liquidó ([tx](https://sepolia.basescan.org/tx/0x4f13b399206c722e32dcfd59a50253487c1918a0c11a752b567faf8cc696a265)).
 - **Precios contra CDP:**
   - CDP rechaza los pagos de 0.0005 USDC con `amount_too_low`; 0.001 sí pasa. Las cinco herramientas de 0.0005 (cron, fechas, Unicode oculto, modelos LLM, permiso de rastreo) no habrían podido cobrar con CDP a ese precio.
   - CDP cobra USD 0.001 por transacción después de las primeras 1,000 del mes ([precios](https://docs.cdp.coinbase.com/x402/seller/facilitator#pricing)). Con ese costo, una herramienta de 0.001 deja cero, y una de 0.002 deja la mitad.
-  - Decisión del 20-dic-2026: todas las herramientas cuestan USD 0.002 (antes 0.0005 a 0.002), lo que deja USD 0.001 por llamada después de la comisión de CDP. Con este precio el Worker ya puede usar el facilitador de CDP; en testnet sigue con el de x402.org, que no cobra comisión, y se cambia al pasar a mainnet.
+  - Decisión del 20-dic-2026: todas las herramientas cuestan USD 0.002 (antes 0.0005 a 0.002), lo que deja USD 0.001 por llamada después de la comisión de CDP. Con este precio el Worker ya usa el facilitador de CDP en mainnet.
 - **Dominios desechables (#6):** la lista (~120,000 dominios) no se empaqueta en el Worker. Cárgala a KV con `npm run data:disposable` (necesita el ID real de KV) y repítelo al actualizar el paquete `disposable-email-domains`. Mientras no esté cargada, `disposable` sale `null`.
 - **Plan de pago de Workers:** decisión pospuesta; ver la sección siguiente.
 - **#5 Modelos LLM:** models.dev no publica fechas de retiro, así que `retirement_date` siempre es `null` y un modelo que ya no aparece sale como `unknown`, no como `retired`.
+- **Pago real en mainnet (pendiente):** la API ya responde el 402 de Base mainnet y el script firma el pago (`npm run pay:test -- --mainnet --sign-only`), pero falta un pago real de 0.002 USDC: la wallet pagadora de `.env.local` necesita unos centavos de USDC en Base.
 - ~~Probar un pago real de punta a punta en Base Sepolia~~ Hecho el 20 dic 2026: 0.0005 USDC por `/v1/cron`, tx `0x4b766ab75d7d5a625c72e0f8e241d795e06e76b036bdb3bad2740057fced4a91`.
 
 ## Decisión pospuesta: plan de pago de Workers
 
-**Estado (20 dic 2026):** se decidió seguir en el plan gratuito por ahora y contratar el de pago (unos USD 5 al mes) más adelante. Hay que resolverlo antes de lanzar en mainnet.
+**Estado (20 dic 2026):** se decidió seguir en el plan gratuito por ahora y contratar el de pago (unos USD 5 al mes) más adelante. La API ya está en mainnet desde el 20-dic-2026 y sigue en el plan gratuito, así que esta decisión ya no puede esperar mucho: hay que verificar que el cron diario corra (`last_sync` en `/health`).
 
 **Prueba real (20 dic 2026, desplegado en el plan gratuito):** con KV vacío, la primera llamada a #5 y a #7 descargó los datos, armó el índice y respondió bien (unos 1 s cada una); `data:models` y `data:eol` quedaron en KV. O sea, el límite de CPU no se aplicó como se esperaba en esta prueba. Falta ver si el cron diario corre bien (revisar `last_sync` en `/health` después de las 09:17 UTC) y si se mantiene con más tráfico. Lo de abajo era la estimación previa.
 
