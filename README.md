@@ -34,7 +34,7 @@ npm run pay:test                   # paga una llamada a /v1/cron en la API despl
 npm run pay:test -- eol            # u otra herramienta; --url http://localhost:8787 para local
 ```
 
-La wallet solo necesita USDC de Base Sepolia (https://faucet.circle.com), no ETH: el pago es una firma y el facilitador paga el gas. El script solo paga en Base Sepolia, nunca más de 0.01 USDC por llamada, y manda `x-free-quota: skip` para que la cuota gratuita no lo intercepte.
+La wallet solo necesita USDC de Base Sepolia (https://faucet.circle.com), no ETH: el pago es una firma y el facilitador paga el gas. El script solo paga en Base Sepolia, nunca más de 0.01 USDC por llamada, y manda `x-free-quota: skip` para que la cuota gratuita no lo intercepte. En el faucet hay que elegir la red **Base Sepolia**: viene preseleccionada Arc Testnet.
 
 ## Estructura
 
@@ -100,7 +100,7 @@ Licencias: todas MIT o Apache-2.0. Fuentes de datos: models.dev (MIT), endoflife
 - **Dominios desechables (#6):** la lista (~120,000 dominios) no se empaqueta en el Worker. Cárgala a KV con `npm run data:disposable` (necesita el ID real de KV) y repítelo al actualizar el paquete `disposable-email-domains`. Mientras no esté cargada, `disposable` sale `null`.
 - **Plan de pago de Workers:** decisión pospuesta; ver la sección siguiente.
 - **#5 Modelos LLM:** models.dev no publica fechas de retiro, así que `retirement_date` siempre es `null` y un modelo que ya no aparece sale como `unknown`, no como `retired`.
-- Probar un pago real de punta a punta en Base Sepolia con una wallet de prueba.
+- ~~Probar un pago real de punta a punta en Base Sepolia~~ Hecho el 20 dic 2026: 0.0005 USDC por `/v1/cron`, tx `0x4b766ab75d7d5a625c72e0f8e241d795e06e76b036bdb3bad2740057fced4a91`.
 
 ## Decisión pospuesta: plan de pago de Workers
 
