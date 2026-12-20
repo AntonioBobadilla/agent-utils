@@ -6,9 +6,11 @@
 
 Agent Utils es un portafolio de 10 micro-herramientas para agentes de IA. Cada llamada se cobra con **x402** (USDC en Base), y todo corre en **un solo Cloudflare Worker**.
 
-**Fase actual:** lanzado; en operación y medición. La construcción terminó, la API cobra dinero real en Base mainnet y el primer pago real ya se liquidó. Está publicada en el registro oficial de MCP y en LobeHub, y el código es público en GitHub. A partir de aquí solo se hace mantenimiento (seguridad y dependencias) y publicación en canales; no se agregan herramientas hasta que haya datos de uso.
+**Fase actual:** lanzado; en operación y medición. La construcción terminó, la API cobra dinero real en Base mainnet y el primer pago real ya se liquidó. Está publicada en el registro oficial de MCP, en Glama (fichas reclamadas) y en LobeHub, y en revisión en x402-list.com. El código es público en GitHub. A partir de aquí solo se hace mantenimiento (seguridad y dependencias) y publicación en canales; no se agregan herramientas hasta que haya datos de uso.
 
-Falta confirmar que el cron diario corre en el plan gratuito y que la API aparezca en los catálogos x402 (Bazaar y Agentic.Market).
+Falta confirmar que el cron diario corre en el plan gratuito, el resultado de x402-list.com y que la API aparezca en los catálogos x402 (Bazaar y Agentic.Market).
+
+**Ingresos al 20-dic-2026:** solo el pago de prueba de 0.002 USDC hecho por el propio dueño. Todavía no hay pagadores externos, lo esperado el día del lanzamiento.
 
 | | |
 |---|---|
@@ -22,6 +24,8 @@ Falta confirmar que el cron diario corre en el plan gratuito y que la API aparez
 | Pruebas | 90, todas pasan (`npm test`, dentro de workerd) |
 | Código | https://github.com/AntonioBobadilla/agent-utils (público, licencia MIT) |
 | LobeHub | https://lobehub.com/mcp/antoniobobadilla-agent-utils (`/mcp/dev`) |
+| Glama | https://glama.ai/mcp/connectors/dev.agent-utils/dev-tools y `/web-tools` (reclamadas) |
+| x402-list.com | En revisión (solicitud `f2053be4-41c0-4e89-8dab-4ea7c0aa20a2`) |
 
 ## Herramientas
 
@@ -124,12 +128,12 @@ Hay al menos 5 proyectos más llamados "agent-utils" en el registro oficial, var
 ## Pendientes
 
 1. **Revisar el cron diario (21-dic-2026).** Después de las 09:17 UTC, `last_sync` en `/health` debe dejar de ser `null`. Si sigue en `null`, el plan gratuito no alcanza: contratar el de pago (unos USD 5 al mes) o cargar los índices desde local. Ver la sección del plan de pago en el [README](../README.md).
-2. **Revisar el x402 Bazaar y Agentic.Market.** Si después de unos días la API no aparece, investigar por qué; puede hacer falta más de un pago o un cambio en los metadatos. Revisar también el resultado de x402-list.com.
-3. **Actores de Apify** para las 2 o 3 herramientas con más uso.
-4. **Métricas:** montar el tablero semanal (llamadas pagadas, pagadores únicos e ingreso neto por canal) y hacer las revisiones a los 90 días, 6 meses y 12 meses del lanzamiento.
+2. **Próximos días: revisar el x402 Bazaar y Agentic.Market.** Si después de unos días la API no aparece, investigar por qué; puede hacer falta más de un pago o un cambio en los metadatos. Revisar también el resultado de x402-list.com.
+3. **Próxima semana: actores de Apify** para las 2 o 3 herramientas con más uso.
+4. **Métricas:** montar el tablero semanal (llamadas pagadas, pagadores únicos e ingreso neto por canal) y hacer las revisiones a los 90 días (20-mar-2027), 6 meses y 12 meses del lanzamiento. En la de 90 días, si no hay pagadores externos, se ajustan descripciones y listados sin agregar herramientas.
 5. **Actualizar los directorios cuando cambien las herramientas:** subir `version` en `package.json`, correr `npm run mcp:publish` y actualizar la ficha de LobeHub.
 
-Hechos: repositorio público en GitHub, ficha en LobeHub y fichas reclamadas en Glama (20-dic-2026). Descartados: Smithery (ya no acepta servidores externos) y MCP.so (solo de pago).
+Hechos: repositorio público en GitHub, ficha en LobeHub, fichas reclamadas en Glama, solicitud enviada a x402-list.com y 402 en `GET` para los directorios (20-dic-2026). Descartados: Smithery (ya no acepta servidores externos) y MCP.so (solo de pago).
 
 ## Limitaciones conocidas
 
