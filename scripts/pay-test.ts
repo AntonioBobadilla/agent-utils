@@ -26,7 +26,7 @@ import { base as baseMainnet, baseSepolia } from "viem/chains";
 
 const ENV_FILE = ".env.local";
 const KEY_NAME = "TEST_PAYER_PRIVATE_KEY";
-const DEFAULT_URL = "https://agent-utils.tblabs.workers.dev";
+const DEFAULT_URL = "https://agent-utils.dev";
 const MAX_ATOMIC = 10_000n; // 0.01 USDC (6 decimales)
 
 const args = process.argv.slice(2);

@@ -4,6 +4,10 @@ compatibility_date = "2026-12-01"
 # Lo pide el SDK de x402 (dependencias de viem). Si un día deja de hacer falta, quítalo.
 compatibility_flags = ["nodejs_compat"]
 
+# Dominio propio (comprado en Cloudflare). La URL de workers.dev sigue activa como respaldo.
+routes = [{ pattern = "agent-utils.dev", custom_domain = true }]
+workers_dev = true
+
 [[kv_namespaces]]
 binding = "AGENT_KV"
 # Crea el namespace con:  npx wrangler kv namespace create AGENT_KV
@@ -45,7 +49,7 @@ FACILITATOR_URL = "https://api.cdp.coinbase.com/platform/v2/x402"
 # los fondos al banco se mandan por la red Base a un exchange, juntando varios pagos.
 WALLET_ADDRESS = "0x80E09369882126BaAbb5c7C2C1E044eCBd510717"
 SERVICE_NAME = "Agent Utils"
-PUBLIC_BASE_URL = "https://agent-utils.tblabs.workers.dev"
+PUBLIC_BASE_URL = "https://agent-utils.dev"
 # Tamaño máximo del body en bytes (se valida antes de cualquier lógica).
 MAX_BODY_BYTES = "65536"
 # Llamadas gratis al día por IP a las herramientas de pago. "0" la desactiva.

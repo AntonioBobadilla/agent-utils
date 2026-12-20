@@ -2,7 +2,7 @@
 
 Portafolio de 10 micro-herramientas deterministas (las 10 implementadas) para agentes de IA, cobradas por uso con **x402** (USDC en Base), en **un solo Cloudflare Worker**.
 
-**Desplegado (Base mainnet, USDC real, desde el 20-dic-2026):** https://agent-utils.tblabs.workers.dev. Cobra con el facilitador de Coinbase (CDP) a la wallet propia `0x80E09369882126BaAbb5c7C2C1E044eCBd510717` (Rabby).
+**Desplegado (Base mainnet, USDC real, desde el 20-dic-2026):** https://agent-utils.dev (respaldo: https://agent-utils.tblabs.workers.dev). Cobra con el facilitador de Coinbase (CDP) a la wallet propia `0x80E09369882126BaAbb5c7C2C1E044eCBd510717` (Rabby).
 
 ## Arrancar en local
 
