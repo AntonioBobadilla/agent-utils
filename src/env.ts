@@ -20,6 +20,8 @@ export interface Env {
   CDP_API_KEY_SECRET?: string;
   /** Prueba de dominio del registro oficial de MCP ("v=MCPv1; k=ed25519; p=…"); es pública. */
   MCP_REGISTRY_AUTH?: string;
+  /** Token de verificación de dominio de Glama, servido en /.well-known/glama.json; es público. */
+  GLAMA_CLAIM?: string;
   /** Llamadas gratis al día por IP a las herramientas de pago. "0" la desactiva. */
   FREE_CALLS_PER_DAY?: string;
 }

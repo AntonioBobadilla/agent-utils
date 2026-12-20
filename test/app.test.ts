@@ -33,6 +33,14 @@ describe("endpoints gratuitos", () => {
     const res = await SELF.fetch("https://test.local/v1/demo/cron", json({}));
     expect(res.status).toBe(200);
   });
+
+  it("GET /.well-known/glama.json sirve el token de Glama", async () => {
+    const res = await SELF.fetch("https://test.local/.well-known/glama.json");
+    expect(res.status).toBe(200);
+    const data = (await res.json()) as { $schema: string; claim: string };
+    expect(data.$schema).toBe("https://glama.ai/mcp/schemas/connector.json");
+    expect(data.claim).toMatch(/^glama_claim_/);
+  });
 });
 
 describe("validación antes del pago", () => {

@@ -26,6 +26,14 @@ app.get("/.well-known/mcp-registry-auth", (c) =>
   c.env.MCP_REGISTRY_AUTH ? c.text(c.env.MCP_REGISTRY_AUTH) : c.json(errorBody("not_found", "Not configured."), 404),
 );
 
+// Verificación de dominio de Glama: con este archivo se reclaman las fichas importadas del registro
+// oficial. El token es público (no da acceso a nada; solo liga el dominio a la cuenta de Glama).
+app.get("/.well-known/glama.json", (c) =>
+  c.env.GLAMA_CLAIM
+    ? c.json({ $schema: "https://glama.ai/mcp/schemas/connector.json", claim: c.env.GLAMA_CLAIM })
+    : c.json(errorBody("not_found", "Not configured."), 404),
+);
+
 // Demo gratuita: devuelve el ejemplo del contrato, sin ejecutar lógica ni cobrar.
 app.post("/v1/demo/:tool", async (c) => {
   if (c.env.DEMO_LIMITER) {

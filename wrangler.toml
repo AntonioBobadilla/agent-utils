@@ -53,6 +53,8 @@ PUBLIC_BASE_URL = "https://agent-utils.dev"
 # Prueba de dominio del registro oficial de MCP, servida en /.well-known/mcp-registry-auth. Es la llave
 # PÚBLICA; la privada está en .env.local. Se genera con npm run mcp:key.
 MCP_REGISTRY_AUTH = "v=MCPv1; k=ed25519; p=tXwA8zBSIpga8Jp2VHpTUK9jsxt2SSkNRQtE0YfG4sM="
+# Token de Glama para reclamar las fichas del dominio, servido en /.well-known/glama.json. Es público.
+GLAMA_CLAIM = "glama_claim_TyKK6CVeWfZ_HUpqKtsR5HLY5D0IDFgT"
 # Tamaño máximo del body en bytes (se valida antes de cualquier lógica).
 MAX_BODY_BYTES = "65536"
 # Llamadas gratis al día por IP a las herramientas de pago. "0" la desactiva.
