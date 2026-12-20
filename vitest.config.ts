@@ -7,8 +7,9 @@ export default defineConfig({
   plugins: [
     cloudflareTest({
       wrangler: { configPath: "./wrangler.toml" },
-      // Cuota pequeña para poder agotarla en las pruebas.
-      miniflare: { bindings: { FREE_CALLS_PER_DAY: "3" } },
+      // Cuota pequeña para poder agotarla en las pruebas. Las pruebas usan el facilitador público
+      // de testnet, que no pide llaves, aunque wrangler.toml apunte al de Coinbase.
+      miniflare: { bindings: { FREE_CALLS_PER_DAY: "3", FACILITATOR_URL: "https://x402.org/facilitator" } },
     }),
   ],
 });
