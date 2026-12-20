@@ -105,7 +105,7 @@ Licencias: todas MIT o Apache-2.0. Fuentes de datos: models.dev (MIT), endoflife
 - **Dominios desechables (#6):** la lista (~120,000 dominios) no se empaqueta en el Worker. Cárgala a KV con `npm run data:disposable` (necesita el ID real de KV) y repítelo al actualizar el paquete `disposable-email-domains`. Mientras no esté cargada, `disposable` sale `null`.
 - **Plan de pago de Workers:** decisión pospuesta; ver la sección siguiente.
 - **#5 Modelos LLM:** models.dev no publica fechas de retiro, así que `retirement_date` siempre es `null` y un modelo que ya no aparece sale como `unknown`, no como `retired`.
-- **Pago real en mainnet (pendiente):** la API ya responde el 402 de Base mainnet y el script firma el pago (`npm run pay:test -- --mainnet --sign-only`), pero falta un pago real de 0.002 USDC: la wallet pagadora de `.env.local` necesita unos centavos de USDC en Base.
+- ~~Pago real en mainnet~~ Hecho el 20-dic-2026: 0.002 USDC por `/v1/cron`, liquidado por el facilitador de CDP en Base ([tx](https://basescan.org/tx/0x2fcabae3f8d720b0265a2f0c0c6a35e6d7ae6ba96fb25d6a5fb44e0ed094190a)), de la wallet pagadora de prueba a la de Rabby. A la pagadora le quedan unos 4.80 USDC para más pruebas.
 - ~~Probar un pago real de punta a punta en Base Sepolia~~ Hecho el 20 dic 2026: 0.0005 USDC por `/v1/cron`, tx `0x4b766ab75d7d5a625c72e0f8e241d795e06e76b036bdb3bad2740057fced4a91`.
 
 ## Decisión pospuesta: plan de pago de Workers
