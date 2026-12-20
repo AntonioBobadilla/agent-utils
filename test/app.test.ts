@@ -59,6 +59,17 @@ describe("validación antes del pago", () => {
     expect(res.status).toBe(415);
   });
 
+  it("GET a una herramienta pide pago (402) sin ejecutarla", async () => {
+    const res = await SELF.fetch("https://test.local/v1/cron");
+    // 402 si el facilitador responde; 503 si no hay red en el entorno de pruebas.
+    expect([402, 503]).toContain(res.status);
+  });
+
+  it("GET a una herramienta desconocida → 404", async () => {
+    const res = await SELF.fetch("https://test.local/v1/no-existe");
+    expect(res.status).toBe(404);
+  });
+
   it("herramienta desconocida → 404", async () => {
     const res = await SELF.fetch("https://test.local/v1/no-existe", json({}));
     expect(res.status).toBe(404);

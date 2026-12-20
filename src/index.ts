@@ -64,6 +64,13 @@ app.post("/v1/:tool", freeQuota);
 // 3) Cobro x402 (solo liquida si la respuesta es exitosa).
 app.use("/v1/:tool", x402);
 
+// GET solo sirve para descubrir las condiciones de pago (el 402 lo devuelve el middleware de arriba).
+app.get("/v1/:tool", (c) =>
+  findTool(c.req.param("tool"))
+    ? c.json(errorBody("method_not_allowed", "Call this tool with POST and a JSON body."), 405, { allow: "POST" })
+    : c.json(errorBody("not_found", "Unknown tool."), 404),
+);
+
 // 4) Ejecución.
 app.post("/v1/:tool", async (c) => {
   const tool = findTool(c.req.param("tool"))!;

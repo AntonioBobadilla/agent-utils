@@ -37,6 +37,23 @@ export function buildRoutes(env: Env) {
         output: { example: tool.example.output, schema: z.toJSONSchema(tool.output) as Record<string, unknown> },
       }),
     };
+    // GET sin pago responde el mismo 402 (precio, red y wallet) para que los directorios que
+    // sondean sin body (x402-list y similares) vean las condiciones de pago. La herramienta solo se
+    // ejecuta con POST: un GET pagado recibe 405 y, como no es exitoso, no se liquida.
+    // Sin la extensión Bazaar, para que el catálogo no anuncie GET como forma de llamarla.
+    routes[`GET /v1/${tool.slug}`] = {
+      accepts: {
+        scheme: "exact",
+        price: priceString(tool.priceUsd),
+        network: env.X402_NETWORK as Network,
+        payTo: env.WALLET_ADDRESS,
+        maxTimeoutSeconds: 60,
+      },
+      description: `${tool.description} Call it with POST and a JSON body.`,
+      mimeType: "application/json",
+      serviceName: env.SERVICE_NAME,
+      tags: tool.tags,
+    };
   }
   return routes;
 }

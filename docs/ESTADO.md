@@ -19,7 +19,7 @@ Falta confirmar que el cron diario corre en el plan gratuito y que la API aparez
 | Wallet que cobra | `0x80E09369882126BaAbb5c7C2C1E044eCBd510717` (Rabby, propia) |
 | Servidores MCP | `https://agent-utils.dev/mcp/dev` y `https://agent-utils.dev/mcp/web` |
 | Registro oficial de MCP | `dev.agent-utils/dev-tools` y `dev.agent-utils/web-tools` (versión 0.1.0) |
-| Pruebas | 88, todas pasan (`npm test`, dentro de workerd) |
+| Pruebas | 90, todas pasan (`npm test`, dentro de workerd) |
 | Código | https://github.com/AntonioBobadilla/agent-utils (público, licencia MIT) |
 | LobeHub | https://lobehub.com/mcp/antoniobobadilla-agent-utils (`/mcp/dev`) |
 
@@ -41,6 +41,8 @@ Todas cuestan USD 0.002 por llamada y tienen una demo gratuita en `POST /v1/demo
 | 10 | `/v1/postgres-rls-lint` | `lint_postgres_rls` | dev | Linter de RLS para SQL de Postgres y Supabase |
 
 Endpoints gratuitos: `/`, `/health`, `/openapi.json`, `/llms.txt`, `/v1/demo/:tool`, `/.well-known/mcp-registry-auth` y `/.well-known/glama.json`.
+
+`GET /v1/:tool` sin pago responde el mismo 402 que el `POST` (precio, red y wallet), para que los directorios que sondean sin body vean las condiciones de pago. La herramienta solo se ejecuta con `POST`: un `GET` pagado recibe 405 y no se cobra.
 
 ## Cronología
 
@@ -68,6 +70,7 @@ Todo se hizo el 20 de diciembre de 2026.
 15. **LobeHub.** Se publicó la ficha de `/mcp/dev` con su CLI oficial `lhm`, ligada a la cuenta de GitHub del dueño. La segunda ficha (`/mcp/web`) fue rechazada: LobeHub acepta una por repositorio.
 16. **Smithery descartado.** Ahora es parte de Arcade, que ya no acepta servidores de terceros.
 17. **Glama.** Importó las dos fichas del registro oficial (estado Healthy) y se reclamaron por dominio, sirviendo el token de Glama en `/.well-known/glama.json`.
+18. **x402-list.com.** Se agregó un 402 en `GET /v1/:tool` (mismas condiciones de pago; la herramienta solo se ejecuta con `POST`) para que los directorios que sondean sin body vean el precio. Se envió la solicitud: su sondeo encontró los 10 endpoints sin errores y quedó en revisión manual.
 
 ## Decisiones y por qué
 
@@ -111,6 +114,7 @@ Ninguna llave privada está en el repositorio.
 | Glama | **Publicado y reclamado** el 20-dic-2026: https://glama.ai/mcp/connectors/dev.agent-utils/dev-tools y https://glama.ai/mcp/connectors/dev.agent-utils/web-tools. Importadas del registro oficial; reclamadas por dominio con `/.well-known/glama.json`. |
 | x402 Bazaar | **Pendiente.** Se cataloga solo cuando Coinbase liquida pagos, y el 402 ya trae el bloque `bazaar`. Tras el primer pago real todavía no aparecía entre 52,598 servicios. |
 | Agentic.Market | **Pendiente**: toma su catálogo del Bazaar. |
+| x402-list.com | **En revisión** desde el 20-dic-2026 (solicitud `f2053be4-41c0-4e89-8dab-4ea7c0aa20a2`). El resultado llega por correo. |
 | MCP.so | **No publicado**: solo tiene opciones de pago. |
 | Smithery | **No aplica**: ahora es parte de Arcade, que ya no lista servidores de terceros. |
 | LobeHub | **Publicado** el 20-dic-2026: https://lobehub.com/mcp/antoniobobadilla-agent-utils (`/mcp/dev`). Una ficha por repositorio, así que `/mcp/web` no tiene ficha propia. |
@@ -120,7 +124,7 @@ Hay al menos 5 proyectos más llamados "agent-utils" en el registro oficial, var
 ## Pendientes
 
 1. **Revisar el cron diario (21-dic-2026).** Después de las 09:17 UTC, `last_sync` en `/health` debe dejar de ser `null`. Si sigue en `null`, el plan gratuito no alcanza: contratar el de pago (unos USD 5 al mes) o cargar los índices desde local. Ver la sección del plan de pago en el [README](../README.md).
-2. **Revisar el x402 Bazaar y Agentic.Market.** Si después de unos días la API no aparece, investigar por qué; puede hacer falta más de un pago o un cambio en los metadatos.
+2. **Revisar el x402 Bazaar y Agentic.Market.** Si después de unos días la API no aparece, investigar por qué; puede hacer falta más de un pago o un cambio en los metadatos. Revisar también el resultado de x402-list.com.
 3. **Actores de Apify** para las 2 o 3 herramientas con más uso.
 4. **Métricas:** montar el tablero semanal (llamadas pagadas, pagadores únicos e ingreso neto por canal) y hacer las revisiones a los 90 días, 6 meses y 12 meses del lanzamiento.
 5. **Actualizar los directorios cuando cambien las herramientas:** subir `version` en `package.json`, correr `npm run mcp:publish` y actualizar la ficha de LobeHub.
