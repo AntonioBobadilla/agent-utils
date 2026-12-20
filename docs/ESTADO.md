@@ -6,7 +6,9 @@
 
 Agent Utils es un portafolio de 10 micro-herramientas para agentes de IA. Cada llamada se cobra con **x402** (USDC en Base), y todo corre en **un solo Cloudflare Worker**.
 
-**Fase actual:** lanzado en producción. La API cobra dinero real en Base mainnet, el primer pago real ya se liquidó, y los dos servidores MCP están publicados en el registro oficial de MCP. El código es público en GitHub. Falta que aparezca en los catálogos x402 (Bazaar y Agentic.Market) y publicar en el resto de directorios.
+**Fase actual:** lanzado; en operación y medición. La construcción terminó, la API cobra dinero real en Base mainnet y el primer pago real ya se liquidó. Está publicada en el registro oficial de MCP y en LobeHub, y el código es público en GitHub. A partir de aquí solo se hace mantenimiento (seguridad y dependencias) y publicación en canales; no se agregan herramientas hasta que haya datos de uso.
+
+Falta confirmar que el cron diario corre en el plan gratuito y que la API aparezca en los catálogos x402 (Bazaar y Agentic.Market).
 
 | | |
 |---|---|
@@ -19,6 +21,7 @@ Agent Utils es un portafolio de 10 micro-herramientas para agentes de IA. Cada l
 | Registro oficial de MCP | `dev.agent-utils/dev-tools` y `dev.agent-utils/web-tools` (versión 0.1.0) |
 | Pruebas | 87, todas pasan (`npm test`, dentro de workerd) |
 | Código | https://github.com/AntonioBobadilla/agent-utils (público, licencia MIT) |
+| LobeHub | https://lobehub.com/mcp/antoniobobadilla-agent-utils (`/mcp/dev`) |
 
 ## Herramientas
 
@@ -62,6 +65,8 @@ Todo se hizo el 20 de diciembre de 2026.
 12. **Registro oficial de MCP.** Se publicaron los dos servidores con autenticación por dominio.
 13. **Historial limpio.** Se quitó el PDF del modelo de negocio del repositorio y de todo el historial de git.
 14. **Repositorio público.** Se publicó en https://github.com/AntonioBobadilla/agent-utils con licencia MIT. Los commits están firmados con el correo privado de GitHub (`…@users.noreply.github.com`).
+15. **LobeHub.** Se publicó la ficha de `/mcp/dev` con su CLI oficial `lhm`, ligada a la cuenta de GitHub del dueño. La segunda ficha (`/mcp/web`) fue rechazada: LobeHub acepta una por repositorio.
+16. **Smithery descartado.** Ahora es parte de Arcade, que ya no acepta servidores de terceros.
 
 ## Decisiones y por qué
 
@@ -75,6 +80,9 @@ Todo se hizo el 20 de diciembre de 2026.
 | Dominio propio `agent-utils.dev` | Desacopla la URL de Cloudflare, evita los bloqueos que sufre `workers.dev` y fija el nombre en el registro oficial de MCP (`dev.agent-utils/…`). |
 | Autenticación por dominio en el registro de MCP | El nombre queda ligado al dominio y no a una cuenta de GitHub, y se puede publicar sin iniciar sesión. |
 | No pagar MCP.so | Ya no tiene opción gratuita (USD 69 o 99), y no se justifica con los ingresos esperados. |
+| En LobeHub, la ficha de `/mcp/dev` | LobeHub acepta una sola ficha por repositorio; `/mcp/dev` tiene 7 de las 10 herramientas. |
+| Licencia MIT | El negocio es cobrar por la API, no por el código; MIT atrae más a desarrolladores. |
+| Commits con el correo privado de GitHub | Para que el repositorio público no muestre ningún correo real. El repositorio tiene configurada esa identidad localmente. |
 | Plan gratuito de Workers por ahora | En la prueba real, #5 y #7 funcionaron en el plan gratuito. Falta confirmar el cron diario. |
 
 ## Infraestructura y cuentas
@@ -92,6 +100,7 @@ Ninguna llave privada está en el repositorio.
 | Llave del registro de MCP | Privada en `.env.local` (`MCP_REGISTRY_PRIVATE_KEY`); la pública está en `wrangler.toml` (`MCP_REGISTRY_AUTH`) |
 | Wallet pagadora de prueba | `0x99984BBcDBD18C39446ABDd56dd8DAdD32A50D34`, llave en `.env.local` (`TEST_PAYER_PRIVATE_KEY`). Le quedan unos 4.80 USDC en Base para pruebas. Solo para pruebas: su llave está en texto plano. |
 | Wallet que cobra | `0x80E09369882126BaAbb5c7C2C1E044eCBd510717` (Rabby). Su frase de recuperación la guarda el dueño, fuera del proyecto. |
+| Ficha de LobeHub | `directorios/lobehub/lhm.plugin.json`. La sesión de `lhm` se guarda en la computadora del dueño, no en el repositorio. |
 
 ## Directorios
 
@@ -109,13 +118,14 @@ Hay al menos 5 proyectos más llamados "agent-utils" en el registro oficial, var
 
 ## Pendientes
 
-1. **Revisar el cron diario.** Después de las 09:17 UTC, `last_sync` en `/health` debe dejar de ser `null`. Si sigue en `null`, el plan gratuito no alcanza: contratar el de pago (unos USD 5 al mes) o cargar los índices desde local. Ver la sección del plan de pago en el [README](../README.md).
+1. **Revisar el cron diario (21-dic-2026).** Después de las 09:17 UTC, `last_sync` en `/health` debe dejar de ser `null`. Si sigue en `null`, el plan gratuito no alcanza: contratar el de pago (unos USD 5 al mes) o cargar los índices desde local. Ver la sección del plan de pago en el [README](../README.md).
 2. **Revisar el x402 Bazaar y Agentic.Market.** Si después de unos días la API no aparece, investigar por qué; puede hacer falta más de un pago o un cambio en los metadatos.
 3. **Reclamar el listado en Glama** cuando aparezca.
-4. ~~Crear el repositorio público en GitHub~~ Hecho el 20-dic-2026.
-5. ~~LobeHub~~ Publicado el 20-dic-2026. Smithery quedó descartado porque ya no acepta servidores externos.
-6. **Actores de Apify** para las 2 o 3 herramientas con más uso.
-7. **Métricas:** montar el tablero semanal y agendar las revisiones de 90 días, 6 meses y 12 meses.
+4. **Actores de Apify** para las 2 o 3 herramientas con más uso.
+5. **Métricas:** montar el tablero semanal (llamadas pagadas, pagadores únicos e ingreso neto por canal) y hacer las revisiones a los 90 días, 6 meses y 12 meses del lanzamiento.
+6. **Actualizar los directorios cuando cambien las herramientas:** subir `version` en `package.json`, correr `npm run mcp:publish` y actualizar la ficha de LobeHub.
+
+Hechos: repositorio público en GitHub y ficha en LobeHub (20-dic-2026). Descartados: Smithery (ya no acepta servidores externos) y MCP.so (solo de pago).
 
 ## Limitaciones conocidas
 
@@ -135,6 +145,7 @@ npm run pay:test -- --mainnet         # pago real de 0.002 USDC con la wallet pa
 npm run pay:test -- --mainnet --sign-only   # el mismo flujo, sin pagar
 npm run mcp:publish                   # publica en el registro oficial (subir "version" en package.json antes)
 npm run data:disposable               # recarga la lista de dominios desechables en KV
+npx @lobehub/market-cli plugin update --dir directorios/lobehub   # actualiza la ficha de LobeHub (pide lhm login)
 ```
 
 **Notas prácticas:**

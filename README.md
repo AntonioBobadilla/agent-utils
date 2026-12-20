@@ -97,7 +97,7 @@ test/                 compat (librerías en workerd), app (endpoints y validaci�
 
 Licencia del proyecto: MIT (ver `LICENSE`). Licencias de las dependencias: todas MIT o Apache-2.0. Fuentes de datos: models.dev (MIT), endoflife.date (MIT), disposable-email-domains (MIT).
 
-## Pendientes antes de producción
+## Notas de producción
 
 - **Facilitador de mainnet (hecho el 20-dic-2026):** el de x402.org solo sirve para testnet. Para Base mainnet: crear una llave de API en el portal de CDP, guardarla con `npx wrangler secret put CDP_API_KEY_ID` y `npx wrangler secret put CDP_API_KEY_SECRET`, y en `wrangler.toml` poner `X402_NETWORK = "eip155:8453"` y `FACILITATOR_URL = "https://api.cdp.coinbase.com/platform/v2/x402"`. El JWT que pide CDP se firma con WebCrypto en `src/core/facilitator.ts` (mismo formato que el SDK oficial, sin depender de `@coinbase/x402` ni de `@coinbase/cdp-sdk`). Las llaves ya están guardadas como secretos del Worker, y el 20-dic-2026 se probaron contra CDP en Base Sepolia: un pago de 0.001 USDC se liquidó ([tx](https://sepolia.basescan.org/tx/0x4f13b399206c722e32dcfd59a50253487c1918a0c11a752b567faf8cc696a265)).
 - **Precios contra CDP:**
