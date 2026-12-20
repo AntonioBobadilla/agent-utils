@@ -8,10 +8,26 @@ compatibility_flags = ["nodejs_compat"]
 binding = "AGENT_KV"
 # Crea el namespace con:  npx wrangler kv namespace create AGENT_KV
 # y pega aquí el id que te devuelve.
-id = "REEMPLAZA_CON_TU_KV_ID"
+id = "b606884f8876409a9c189998f972ab43"
+
+# Cuota gratuita: un Durable Object por IP cuenta las llamadas del día.
+[[durable_objects.bindings]]
+name = "QUOTA"
+class_name = "FreeQuota"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["FreeQuota"]
+
+# Límite anti-abuso de /v1/demo/*: 30 peticiones por minuto por IP.
+# namespace_id es un número que eliges tú; debe ser único en tu cuenta de Cloudflare.
+[[ratelimits]]
+name = "DEMO_LIMITER"
+namespace_id = "1001"
+simple = { limit = 30, period = 60 }
 
 [triggers]
-# Diario a las 09:17 UTC: actualiza modelos LLM, datos EOL y dominios desechables en KV.
+# Diario a las 09:17 UTC: actualiza en KV los modelos LLM (models.dev) y las versiones EOL (endoflife.date).
 crons = ["17 9 * * *"]
 
 [vars]
@@ -20,7 +36,8 @@ crons = ["17 9 * * *"]
 #   Mainnet (producción): eip155:8453   (Base)
 X402_NETWORK = "eip155:84532"
 # El facilitador público de x402.org solo sirve para testnet.
-# Para mainnet hay que usar el facilitador de Coinbase (CDP) con sus llaves.
+# Para mainnet: FACILITATOR_URL = "https://api.cdp.coinbase.com/platform/v2/x402" y las llaves
+# CDP_API_KEY_ID y CDP_API_KEY_SECRET como secretos (npx wrangler secret put …).
 FACILITATOR_URL = "https://x402.org/facilitator"
 # Tu wallet que recibe los USDC. No es secreta: es una dirección pública.
 WALLET_ADDRESS = "0x0000000000000000000000000000000000000000"
@@ -28,3 +45,5 @@ SERVICE_NAME = "Agent Utils"
 PUBLIC_BASE_URL = "http://localhost:8787"
 # Tamaño máximo del body en bytes (se valida antes de cualquier lógica).
 MAX_BODY_BYTES = "65536"
+# Llamadas gratis al día por IP a las herramientas de pago. "0" la desactiva.
+FREE_CALLS_PER_DAY = "100"

@@ -13,12 +13,15 @@ const check = async (packages: { ecosystem: string; name: string }[]) => {
 };
 
 afterEach(async () => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
   for (const k of (await testEnv.AGENT_KV.list({ prefix: "pkg:" })).keys) await testEnv.AGENT_KV.delete(k.name);
 });
 
 describe("#4 paquetes por lote", () => {
   it("coincide con el ejemplo del registro", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-20T16:00:00Z"));
     mockFetch({
       "https://registry.npmjs.org/request/latest": json({
         name: "request",

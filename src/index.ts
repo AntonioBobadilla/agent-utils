@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { landing, llmsTxt, openApi } from "./core/discovery";
 import { errorBody, readJsonBody, runTool } from "./core/http";
 import { mcpHandler } from "./core/mcp";
+import { clientIp, freeQuota } from "./core/quota";
 import { x402 } from "./core/x402";
 import type { Env } from "./env";
 import { findTool } from "./tools";
@@ -20,7 +21,11 @@ app.get("/health", async (c) => {
 });
 
 // Demo gratuita: devuelve el ejemplo del contrato, sin ejecutar lógica ni cobrar.
-app.post("/v1/demo/:tool", (c) => {
+app.post("/v1/demo/:tool", async (c) => {
+  if (c.env.DEMO_LIMITER) {
+    const { success } = await c.env.DEMO_LIMITER.limit({ key: clientIp(c) });
+    if (!success) return c.json(errorBody("rate_limited", "Too many demo requests. Wait a minute and retry."), 429);
+  }
   const tool = findTool(c.req.param("tool"));
   if (!tool) return c.json(errorBody("not_found", "Unknown tool."), 404);
   return c.json({ tool: tool.slug, price_usd: tool.priceUsd, sample_input: tool.example.input, sample_output: tool.example.output });
@@ -39,10 +44,13 @@ app.post("/v1/:tool", async (c, next) => {
   await next();
 });
 
-// 2) Cobro x402 (solo liquida si la respuesta es exitosa).
+// 2) Cuota gratuita diaria por IP: si queda, se ejecuta sin cobrar y la cadena termina aquí.
+app.post("/v1/:tool", freeQuota);
+
+// 3) Cobro x402 (solo liquida si la respuesta es exitosa).
 app.use("/v1/:tool", x402);
 
-// 3) Ejecución.
+// 4) Ejecución.
 app.post("/v1/:tool", async (c) => {
   const tool = findTool(c.req.param("tool"))!;
   const { status, body } = await runTool(tool, c.get("input"), c.env, (p) => c.executionCtx.waitUntil(p));
@@ -71,3 +79,6 @@ export default {
     ctx.waitUntil(runDailySync(env));
   },
 } satisfies ExportedHandler<Env>;
+
+// Durable Object de la cuota gratuita (lo registra wrangler.toml).
+export { FreeQuota } from "./core/quota";

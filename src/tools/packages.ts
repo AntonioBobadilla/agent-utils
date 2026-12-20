@@ -15,10 +15,16 @@ import { fetchWithTimeout, kvCached, mapLimit } from "./shared";
 const TTL_FOUND = 3600;
 const TTL_MISSING = 600; // un paquete recién publicado no debe quedar "inexistente" mucho tiempo
 
-type Lookup =
+type Lookup = (
   | { exists: true; latest_version: string | null; deprecated: boolean; deprecation_message: string | null; last_published: string | null }
   | { exists: false }
-  | { exists: null }; // el registro no respondió
+  | { exists: null } // el registro no respondió
+) & { checked_at?: string };
+
+/** URL pública del paquete en su registro: la fuente que se cita en la respuesta. */
+function sourceUrl(eco: "npm" | "pypi", name: string): string {
+  return eco === "npm" ? `https://www.npmjs.com/package/${name}` : `https://pypi.org/project/${name}/`;
+}
 
 const ecosystem = z.enum(["npm", "pypi"]);
 
@@ -96,6 +102,8 @@ export const packagesTool = defineTool({
         deprecated: z.boolean(),
         deprecation_message: z.string().nullable(),
         last_published: z.string().nullable().describe("Upload time of the latest release (PyPI only; null for npm)."),
+        source: z.string().describe("Registry page the data comes from."),
+        checked_at: z.string().nullable().describe("When the registry was queried (results are cached up to 1 hour)."),
       }),
     ),
     has_missing: z.boolean().describe("True when at least one package does not exist."),
@@ -112,6 +120,8 @@ export const packagesTool = defineTool({
           deprecated: true,
           deprecation_message: "request has been deprecated, see https://github.com/request/request/issues/3142",
           last_published: null,
+          source: "https://www.npmjs.com/package/request",
+          checked_at: "2026-12-20T16:00:00.000Z",
         },
         {
           ecosystem: "pypi",
@@ -121,6 +131,8 @@ export const packagesTool = defineTool({
           deprecated: false,
           deprecation_message: null,
           last_published: null,
+          source: "https://pypi.org/project/reqeusts-toolbelt-pro/",
+          checked_at: "2026-12-20T16:00:00.000Z",
         },
       ],
       has_missing: true,
@@ -134,12 +146,16 @@ export const packagesTool = defineTool({
         (v) => (v.exists ? TTL_FOUND : TTL_MISSING),
         async () => {
           const r = eco === "npm" ? await lookupNpm(name) : await lookupPypi(name);
-          return r.exists === null ? undefined : r; // los fallos del registro no se guardan
+          return r.exists === null ? undefined : { ...r, checked_at: new Date().toISOString() }; // los fallos no se guardan
         },
       );
       const r: Lookup = value ?? { exists: null };
-      if (r.exists === true) return { ecosystem: eco, name, ...r };
-      return { ecosystem: eco, name, exists: r.exists, latest_version: null, deprecated: false, deprecation_message: null, last_published: null };
+      const meta = { source: sourceUrl(eco, name), checked_at: r.checked_at ?? null };
+      if (r.exists === true) {
+        const { checked_at: _, ...data } = r;
+        return { ecosystem: eco, name, ...data, ...meta };
+      }
+      return { ecosystem: eco, name, exists: r.exists, latest_version: null, deprecated: false, deprecation_message: null, last_published: null, ...meta };
     });
     return { results, has_missing: results.some((r) => r.exists === false) };
   },

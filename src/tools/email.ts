@@ -18,6 +18,7 @@ const DOH_URL = "https://cloudflare-dns.com/dns-query";
 const TTL_DNS = 24 * 3600;
 
 type Mx = "mx" | "no_mx" | "null_mx" | "nxdomain";
+type MxLookup = { mx: Mx; checked_at: string };
 
 const LOCAL_ATOM = /^[\p{L}\p{N}!#$%&'*+/=?^_`{|}~-]+$/u;
 const LABEL = /^(?!-)[a-z0-9-]{1,63}(?<!-)$/;
@@ -98,42 +99,52 @@ export const emailTool = defineTool({
         disposable: z.boolean().nullable().describe("Null when the disposable-domain list is not available."),
         verdict: z.enum(["ok", "risky", "invalid"]),
         reason: z.string().nullable().describe("Why the verdict is not 'ok'."),
+        dns_checked_at: z.string().nullable().describe("When the MX records were looked up (cached up to 24 hours)."),
       }),
     ),
+    sources: z.object({
+      dns: z.string(),
+      disposable_list: z.string().nullable().describe("Version of the disposable-domain list, or null if not loaded."),
+    }),
   }),
   example: {
     input: { emails: ["ana@gmail.com", "temp@mailinator.com", "ana@@gmail"] },
     output: {
       results: [
-        { email: "ana@gmail.com", valid_syntax: true, domain: "gmail.com", has_mx: true, disposable: false, verdict: "ok", reason: null },
-        { email: "temp@mailinator.com", valid_syntax: true, domain: "mailinator.com", has_mx: true, disposable: true, verdict: "risky", reason: "disposable_domain" },
-        { email: "ana@@gmail", valid_syntax: false, domain: null, has_mx: null, disposable: null, verdict: "invalid", reason: "invalid_syntax" },
+        { email: "ana@gmail.com", valid_syntax: true, domain: "gmail.com", has_mx: true, disposable: false, verdict: "ok", reason: null, dns_checked_at: "2026-12-20T16:00:00.000Z" },
+        { email: "temp@mailinator.com", valid_syntax: true, domain: "mailinator.com", has_mx: true, disposable: true, verdict: "risky", reason: "disposable_domain", dns_checked_at: "2026-12-20T16:00:00.000Z" },
+        { email: "ana@@gmail", valid_syntax: false, domain: null, has_mx: null, disposable: null, verdict: "invalid", reason: "invalid_syntax", dns_checked_at: null },
       ],
+      sources: { dns: "Cloudflare DNS over HTTPS (cloudflare-dns.com)", disposable_list: "disposable-email-domains@1.0.62" },
     },
   },
   async run({ emails }, ctx) {
-    const listLoaded = (await ctx.env.AGENT_KV.get(DISPOSABLE_META_KEY)) !== null;
+    const listMeta = await ctx.env.AGENT_KV.get<{ source?: string }>(DISPOSABLE_META_KEY, "json");
+    const listLoaded = listMeta !== null;
     const parsed = emails.map((email) => ({ email, addr: parseAddress(email) }));
 
     // Un DNS y una revisión de lista por dominio, aunque se repita en el lote.
     const domains = [...new Set(parsed.flatMap((p) => (p.addr ? [p.addr.domain] : [])))];
     const shardCache = new Map<string, Promise<Set<string> | null>>();
-    const info = new Map<string, { mx: Mx | undefined; disposable: boolean | null }>();
+    const info = new Map<string, { mx: Mx | undefined; checkedAt: string | null; disposable: boolean | null }>();
     await mapLimit(domains, 8, async (domain) => {
-      const [{ value: mx }, disposable] = await Promise.all([
-        kvCached<Mx>(ctx, `mx:${domain}`, TTL_DNS, () => lookupMx(domain)),
+      const [{ value }, disposable] = await Promise.all([
+        kvCached<MxLookup>(ctx, `mx:${domain}`, TTL_DNS, async () => {
+          const mx = await lookupMx(domain);
+          return mx ? { mx, checked_at: new Date().toISOString() } : undefined;
+        }),
         listLoaded ? isDisposable(domain, ctx.env, shardCache) : Promise.resolve(null),
       ]);
-      info.set(domain, { mx, disposable });
+      info.set(domain, { mx: value?.mx, checkedAt: value?.checked_at ?? null, disposable });
     });
 
     const results = parsed.map(({ email, addr }) => {
       if (!addr) {
-        return { email, valid_syntax: false, domain: null, has_mx: null, disposable: null, verdict: "invalid" as const, reason: "invalid_syntax" };
+        return { email, valid_syntax: false, domain: null, has_mx: null, disposable: null, verdict: "invalid" as const, reason: "invalid_syntax", dns_checked_at: null };
       }
-      const { mx, disposable } = info.get(addr.domain)!;
+      const { mx, checkedAt, disposable } = info.get(addr.domain)!;
       const has_mx = mx === undefined ? null : mx === "mx";
-      const base = { email, valid_syntax: true, domain: addr.domain, has_mx, disposable };
+      const base = { email, valid_syntax: true, domain: addr.domain, has_mx, disposable, dns_checked_at: checkedAt };
       if (mx === "nxdomain") return { ...base, verdict: "invalid" as const, reason: "domain_not_found" };
       if (mx === "null_mx") return { ...base, verdict: "invalid" as const, reason: "domain_accepts_no_mail" };
       if (disposable) return { ...base, verdict: "risky" as const, reason: "disposable_domain" };
@@ -141,6 +152,12 @@ export const emailTool = defineTool({
       if (mx === undefined) return { ...base, verdict: "risky" as const, reason: "dns_unavailable" };
       return { ...base, verdict: "ok" as const, reason: null };
     });
-    return { results };
+    return {
+      results,
+      sources: {
+        dns: "Cloudflare DNS over HTTPS (cloudflare-dns.com)",
+        disposable_list: listLoaded ? (listMeta.source ?? "disposable-email-domains") : null,
+      },
+    };
   },
 });

@@ -34,6 +34,8 @@ src/
     registry.ts       defineTool(): la fuente única de cada herramienta
     http.ts           Límite de body, validación Zod, formato de error, runTool()
     x402.ts           Middleware de pago + metadatos Bazaar, generados del registro
+    facilitator.ts    Facilitador x402: x402.org en testnet, Coinbase (CDP) con JWT firmado en mainnet
+    quota.ts          Cuota gratuita diaria por IP (Durable Object FreeQuota)
     discovery.ts      /, /openapi.json, /llms.txt, generados del registro
     mcp.ts            Dos servidores MCP sin estado: /mcp/dev y /mcp/web, con paidTool
   tools/
@@ -58,7 +60,13 @@ test/                 compat (librerías en workerd), app (endpoints y validaci�
 
 **Regla clave:** el precio y la descripción de cada herramienta se escriben una sola vez en su `defineTool()`. El middleware x402, OpenAPI, `llms.txt`, MCP y la demo se generan de ahí, y una prueba verifica que los precios coincidan.
 
-**Flujo de una petición de pago:** tamaño del body y validación primero (nadie paga por una petición inválida) → x402 → herramienta. x402 solo liquida el pago si la respuesta es exitosa, así que una respuesta con error (400, 500, 501) no cobra.
+**Flujo de una petición de pago:** tamaño del body y validación primero (nadie paga por una petición inválida) → cuota gratuita → x402 → herramienta. x402 solo liquida el pago si la respuesta es exitosa, así que una respuesta con error (400, 500, 501) no cobra.
+
+**Cuota gratuita:** `FREE_CALLS_PER_DAY` llamadas al día por IP (100 por defecto; `"0"` la desactiva) a cualquier herramienta de pago, sin wallet. Las respuestas traen `x-free-quota-limit` y `x-free-quota-remaining`; al agotarse, la petición recibe el 402 normal. Una petición que ya trae un pago x402 no gasta cuota. Solo aplica a REST: en MCP todas las llamadas se cobran.
+
+**Demo:** `/v1/demo/:tool` tiene un límite de 30 peticiones por minuto por IP (binding `DEMO_LIMITER`); al pasarlo responde 429.
+
+**Fuente y fecha:** las herramientas que consultan a terceros dicen de dónde sale el dato y cuándo se obtuvo (`source`/`data_as_of` en #5 y #7, `robots_fetched_at` en #3, `source`/`checked_at` en #4, `sources`/`dns_checked_at` en #6).
 
 ## Versiones verificadas (20 dic 2026)
 
@@ -75,7 +83,7 @@ Licencias: todas MIT o Apache-2.0. Fuentes de datos: models.dev (MIT), endoflife
 
 ## Pendientes antes de producción
 
-- **Facilitador de mainnet:** el de x402.org solo sirve para testnet. Para Base mainnet hay que usar el de Coinbase (CDP) con `CDP_API_KEY_ID` y `CDP_API_KEY_SECRET` como secretos (`wrangler secret put`). El paquete `@coinbase/x402` usa zod 3 y el SDK de CDP: verificar que corra en Workers o llamar al facilitador por HTTP con sus encabezados de autenticación.
+- **Facilitador de mainnet:** el de x402.org solo sirve para testnet. Para Base mainnet: crear una llave de API en el portal de CDP, guardarla con `npx wrangler secret put CDP_API_KEY_ID` y `npx wrangler secret put CDP_API_KEY_SECRET`, y en `wrangler.toml` poner `X402_NETWORK = "eip155:8453"` y `FACILITATOR_URL = "https://api.cdp.coinbase.com/platform/v2/x402"`. El JWT que pide CDP se firma con WebCrypto en `src/core/facilitator.ts` (mismo formato que el SDK oficial, sin depender de `@coinbase/x402` ni de `@coinbase/cdp-sdk`). Las pruebas verifican la firma con llaves generadas; **falta probarlo contra CDP con una llave real**.
 - **Dominios desechables (#6):** la lista (~120,000 dominios) no se empaqueta en el Worker. Cárgala a KV con `npm run data:disposable` (necesita el ID real de KV) y repítelo al actualizar el paquete `disposable-email-domains`. Mientras no esté cargada, `disposable` sale `null`.
 - **Plan de pago de Workers:** decisión pospuesta; ver la sección siguiente.
 - **#5 Modelos LLM:** models.dev no publica fechas de retiro, así que `retirement_date` siempre es `null` y un modelo que ya no aparece sale como `unknown`, no como `retired`.

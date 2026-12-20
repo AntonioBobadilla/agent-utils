@@ -21,17 +21,18 @@ const AI_BOTS = [
   "meta-externalagent", "Amazonbot", "cohere-ai", "Diffbot", "FacebookBot", "Timpibot", "YouBot",
 ];
 
-type Robots = { status: "ok"; body: string } | { status: "missing" } | { status: "unreachable" };
+type Robots = ({ status: "ok"; body: string } | { status: "missing" } | { status: "unreachable" }) & { fetched_at: string };
 
 async function fetchRobots(robotsUrl: string, userAgent: string): Promise<Robots> {
+  const fetched_at = new Date().toISOString();
   try {
     const res = await fetchWithTimeout(robotsUrl, { headers: { "user-agent": userAgent, accept: "text/plain,*/*" }, redirect: "follow" });
-    if (res.status >= 400 && res.status < 500) return { status: "missing" };
-    if (!res.ok) return { status: "unreachable" };
+    if (res.status >= 400 && res.status < 500) return { status: "missing", fetched_at };
+    if (!res.ok) return { status: "unreachable", fetched_at };
     const buf = await res.arrayBuffer();
-    return { status: "ok", body: new TextDecoder().decode(buf.slice(0, ROBOTS_MAX_BYTES)) };
+    return { status: "ok", body: new TextDecoder().decode(buf.slice(0, ROBOTS_MAX_BYTES)), fetched_at };
   } catch {
-    return { status: "unreachable" };
+    return { status: "unreachable", fetched_at };
   }
 }
 
@@ -75,6 +76,7 @@ export const crawlPermissionTool = defineTool({
         robots_status: z.enum(["ok", "missing", "unreachable"]).describe("'missing' means no robots.txt, so everything is allowed."),
         crawl_delay_seconds: z.number().nullable(),
         ai_opt_out_signals: z.array(z.string()).describe("AI crawlers the site blocks by name for this URL, and Content-Signal values."),
+        robots_fetched_at: z.string().describe("When robots.txt was fetched (it is cached up to 24 hours)."),
         cached: z.boolean(),
       }),
     ),
@@ -90,6 +92,7 @@ export const crawlPermissionTool = defineTool({
           robots_status: "ok",
           crawl_delay_seconds: null,
           ai_opt_out_signals: ["robots:GPTBot", "content-signal:ai-train=no"],
+          robots_fetched_at: "2026-12-20T16:00:00.000Z",
           cached: false,
         },
       ],
@@ -112,13 +115,13 @@ export const crawlPermissionTool = defineTool({
         (r) => (r.status === "unreachable" ? TTL_FAIL : TTL_OK),
         () => fetchRobots(`${origin}/robots.txt`, fetchAgent),
       );
-      robotsByOrigin.set(origin, { robots: value ?? { status: "unreachable" }, cached });
+      robotsByOrigin.set(origin, { robots: value ?? { status: "unreachable", fetched_at: new Date().toISOString() }, cached });
     });
 
     const results = parsed.map((u, i) => {
       const robotsUrl = `${u.origin}/robots.txt`;
       const { robots, cached } = robotsByOrigin.get(u.origin)!;
-      const base = { url: urls[i]!, robots_url: robotsUrl, robots_status: robots.status, cached };
+      const base = { url: urls[i]!, robots_url: robotsUrl, robots_status: robots.status, robots_fetched_at: robots.fetched_at, cached };
       if (robots.status === "missing") return { ...base, allowed: true, crawl_delay_seconds: null, ai_opt_out_signals: [] };
       if (robots.status === "unreachable") return { ...base, allowed: null, crawl_delay_seconds: null, ai_opt_out_signals: [] };
       const parser = robotsParser(robotsUrl, robots.body);

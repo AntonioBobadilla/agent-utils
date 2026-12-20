@@ -6,6 +6,7 @@ import type { MiddlewareHandler } from "hono";
 import { z } from "zod";
 import type { Env } from "../env";
 import { TOOLS } from "../tools";
+import { facilitatorConfig } from "./facilitator";
 import { errorBody } from "./http";
 import { priceString } from "./registry";
 
@@ -48,9 +49,9 @@ let cached: { key: string; mw: MiddlewareHandler } | undefined;
  */
 export const x402: MiddlewareHandler<{ Bindings: Env }> = async (c, next) => {
   const env = c.env;
-  const key = `${env.X402_NETWORK}|${env.FACILITATOR_URL}|${env.WALLET_ADDRESS}`;
+  const key = `${env.X402_NETWORK}|${env.FACILITATOR_URL}|${env.WALLET_ADDRESS}|${env.CDP_API_KEY_ID ?? ""}`;
   if (!cached || cached.key !== key) {
-    const facilitator = new HTTPFacilitatorClient({ url: env.FACILITATOR_URL });
+    const facilitator = new HTTPFacilitatorClient(facilitatorConfig(env));
     const server = new x402ResourceServer(facilitator)
       .register(env.X402_NETWORK as Network, new ExactEvmScheme())
       .registerExtension(bazaarResourceServerExtension);

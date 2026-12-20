@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Env } from "../env";
 import { TOOLS } from "../tools";
+import { freeCallsPerDay } from "./quota";
 import type { ToolDef } from "./registry";
 
 const errorSchema = {
@@ -64,7 +65,10 @@ export function openApi(env: Env) {
         operationId: `${tool.mcpName}_demo`,
         summary: `${tool.title} (free demo)`,
         description: "Free. Returns the sample input and output so you can inspect the contract without paying.",
-        responses: { "200": { description: "Sample input and output." } },
+        responses: {
+          "200": { description: "Sample input and output." },
+          "429": { description: "Too many demo requests from this IP; retry in a minute.", content: { "application/json": { schema: errorSchema } } },
+        },
       },
     };
   }
@@ -105,6 +109,9 @@ export function llmsTxt(env: Env): string {
     "",
     "## Free",
     "",
+    ...(freeCallsPerDay(env) > 0
+      ? [`- ${freeCallsPerDay(env)} free calls per day per IP to any paid tool: just call it without a payment. Headers x-free-quota-limit and x-free-quota-remaining show your balance; after that you get the normal 402.`]
+      : []),
     `- OpenAPI: ${env.PUBLIC_BASE_URL}/openapi.json`,
     `- Sample input and output for any tool: POST ${env.PUBLIC_BASE_URL}/v1/demo/<tool>`,
     `- Health: ${env.PUBLIC_BASE_URL}/health`,
@@ -117,6 +124,7 @@ export function landing(env: Env) {
     service: env.SERVICE_NAME,
     status: "ok",
     payment: { protocol: "x402", network: env.X402_NETWORK, asset: "USDC" },
+    free_calls_per_day: freeCallsPerDay(env),
     tools: TOOLS.map((t) => ({ slug: t.slug, title: t.title, price_usd: t.priceUsd, endpoint: `/v1/${t.slug}`, mcp_tool: t.mcpName })),
     discovery: { openapi: "/openapi.json", llms_txt: "/llms.txt", mcp: mcpUrls(env) },
   };

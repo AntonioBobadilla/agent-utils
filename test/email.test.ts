@@ -35,14 +35,17 @@ describe("#6 validación de email", () => {
   beforeEach(async () => {
     await clearKv();
     for (const [key, list] of shardDomains(["mailinator.com", "guerrillamail.com"])) await testEnv.AGENT_KV.put(key, JSON.stringify(list));
-    await testEnv.AGENT_KV.put(DISPOSABLE_META_KEY, JSON.stringify({ count: 2 }));
+    await testEnv.AGENT_KV.put(DISPOSABLE_META_KEY, JSON.stringify({ count: 2, source: "disposable-email-domains@1.0.62" }));
   });
   afterEach(async () => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
     await clearKv();
   });
 
   it("coincide con el ejemplo del registro", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-20T16:00:00Z"));
     mockFetch(dnsRoutes);
     const res = await runTool(emailTool, emailTool.example.input, testEnv, () => {});
     expect(res.body).toEqual(emailTool.example.output);

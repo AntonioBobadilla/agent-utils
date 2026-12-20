@@ -25,12 +25,15 @@ const check = async (input: Record<string, unknown>, tasks = backgroundTasks()) 
 };
 
 afterEach(async () => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
   for (const k of (await testEnv.AGENT_KV.list({ prefix: "robots:" })).keys) await testEnv.AGENT_KV.delete(k.name);
 });
 
 describe("#3 permiso de rastreo", () => {
   it("coincide con el ejemplo del registro", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-20T16:00:00Z"));
     mockFetch({ "https://example.com/robots.txt": text(ROBOTS) });
     const res = await check(crawlPermissionTool.example.input);
     expect(res.status).toBe(200);

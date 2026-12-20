@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { createMcpHandler, type StatelessMcpHandler } from "agents/mcp/server";
 import { withX402 } from "agents/x402";
 import type { Env } from "../env";
+import { facilitatorConfig } from "./facilitator";
 import { TOOLS } from "../tools";
 import { runTool } from "./http";
 import type { McpGroup } from "./registry";
@@ -15,7 +16,7 @@ function buildServer(group: McpGroup, env: Env, waitUntil: (p: Promise<unknown>)
   const server = withX402(new McpServer({ name: `${env.SERVICE_NAME} (${group})`, version: "0.1.0" }), {
     network: env.X402_NETWORK,
     recipient: env.WALLET_ADDRESS as `0x${string}`,
-    facilitator: { url: env.FACILITATOR_URL as `${string}://${string}` },
+    facilitator: facilitatorConfig(env),
   });
   for (const tool of TOOLS.filter((t) => t.mcpGroup === group)) {
     server.paidTool(
@@ -39,7 +40,7 @@ function buildServer(group: McpGroup, env: Env, waitUntil: (p: Promise<unknown>)
 const handlers = new Map<string, StatelessMcpHandler>();
 
 export function mcpHandler(group: McpGroup, env: Env, ctx: ExecutionContext): StatelessMcpHandler {
-  const key = `${group}|${env.X402_NETWORK}|${env.WALLET_ADDRESS}|${env.FACILITATOR_URL}`;
+  const key = `${group}|${env.X402_NETWORK}|${env.WALLET_ADDRESS}|${env.FACILITATOR_URL}|${env.CDP_API_KEY_ID ?? ""}`;
   let h = handlers.get(key);
   if (!h) {
     h = createMcpHandler(() => buildServer(group, env, (p) => ctx.waitUntil(p)), { route: `/mcp/${group}` });

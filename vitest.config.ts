@@ -7,6 +7,8 @@ export default defineConfig({
   plugins: [
     cloudflareTest({
       wrangler: { configPath: "./wrangler.toml" },
+      // Cuota pequeña para poder agotarla en las pruebas.
+      miniflare: { bindings: { FREE_CALLS_PER_DAY: "3" } },
     }),
   ],
 });
