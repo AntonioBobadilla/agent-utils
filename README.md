@@ -115,7 +115,9 @@ Licencias: todas MIT o Apache-2.0. Fuentes de datos: models.dev (MIT), endoflife
 | Registro oficial de MCP | Publicado el 20-dic-2026: `dev.agent-utils/dev-tools` y `dev.agent-utils/web-tools`, versión 0.1.0 | `npm run mcp:publish`, con autenticación por dominio: la llave privada está en `.env.local` y la pública se sirve en `/.well-known/mcp-registry-auth` (`MCP_REGISTRY_AUTH` en `wrangler.toml`). Para publicar cambios, subir `version` en `package.json` y repetir. |
 | x402 Bazaar | Pendiente de que aparezca | Se cataloga solo cuando el facilitador de CDP liquida pagos; el 402 ya trae el bloque `bazaar`. El 20-dic-2026, tras el primer pago real, aún no aparecía. |
 | Agentic.Market | Pendiente | Toma su catálogo del Bazaar. |
-| Glama, Smithery, MCP.so, LobeHub | Pendiente | Piden iniciar sesión (casi todos con GitHub). Algunos importan del registro oficial. |
+| Glama | Automático | Importa del registro oficial cada hora; su formulario lo dice y pide no llenarlo. Después se puede reclamar el listado con la cuenta de Glama. |
+| MCP.so | No publicado | Ya no tiene opción gratuita: USD 69 o 99, en un solo pago (20-dic-2026). |
+| Smithery, LobeHub | Pendiente | Smithery ahora es parte de Arcade y cambió su alta; LobeHub muestra servidores ligados a GitHub, así que probablemente pida un repositorio público. |
 
 ## Decisión pospuesta: plan de pago de Workers
 
