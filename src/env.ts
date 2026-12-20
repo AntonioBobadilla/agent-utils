@@ -18,6 +18,8 @@ export interface Env {
   /** Llave de API de CDP para el facilitador de Coinbase (mainnet). Secretos: wrangler secret put. */
   CDP_API_KEY_ID?: string;
   CDP_API_KEY_SECRET?: string;
+  /** Prueba de dominio del registro oficial de MCP ("v=MCPv1; k=ed25519; p=…"); es pública. */
+  MCP_REGISTRY_AUTH?: string;
   /** Llamadas gratis al día por IP a las herramientas de pago. "0" la desactiva. */
   FREE_CALLS_PER_DAY?: string;
 }

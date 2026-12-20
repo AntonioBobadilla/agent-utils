@@ -20,6 +20,12 @@ app.get("/health", async (c) => {
   return c.json({ status: "ok", last_sync: lastSync, network: c.env.X402_NETWORK });
 });
 
+// Prueba de dominio para el registro oficial de MCP (registry.modelcontextprotocol.io). Es la llave
+// pública; la privada vive en .env.local y solo la usa scripts/mcp-registry.ts.
+app.get("/.well-known/mcp-registry-auth", (c) =>
+  c.env.MCP_REGISTRY_AUTH ? c.text(c.env.MCP_REGISTRY_AUTH) : c.json(errorBody("not_found", "Not configured."), 404),
+);
+
 // Demo gratuita: devuelve el ejemplo del contrato, sin ejecutar lógica ni cobrar.
 app.post("/v1/demo/:tool", async (c) => {
   if (c.env.DEMO_LIMITER) {
