@@ -77,7 +77,24 @@ Licencias: todas MIT o Apache-2.0. Fuentes de datos: models.dev (MIT), endoflife
 
 - **Facilitador de mainnet:** el de x402.org solo sirve para testnet. Para Base mainnet hay que usar el de Coinbase (CDP) con `CDP_API_KEY_ID` y `CDP_API_KEY_SECRET` como secretos (`wrangler secret put`). El paquete `@coinbase/x402` usa zod 3 y el SDK de CDP: verificar que corra en Workers o llamar al facilitador por HTTP con sus encabezados de autenticación.
 - **Dominios desechables (#6):** la lista (~120,000 dominios) no se empaqueta en el Worker. Cárgala a KV con `npm run data:disposable` (necesita el ID real de KV) y repítelo al actualizar el paquete `disposable-email-domains`. Mientras no esté cargada, `disposable` sale `null`.
-- **Límite de subpeticiones:** el plan gratuito permite 50 por petición. #6 con 100 dominios distintos, #4 con 100 paquetes o #3 con 50 sitios pueden rebasarlo en frío (la caché en KV lo reduce). El plan de pago tiene un límite mucho mayor; confirmar la cifra vigente en la documentación de Cloudflare antes de lanzar.
-- **Plan de Workers para el cron:** la sincronización descarga y procesa ~7 MB de JSON de models.dev y ~3 MB de endoflife.date. En Node el puro armado del índice tarda ~25 ms, así que casi seguro rebasa los 10 ms de CPU del plan gratuito; hará falta el plan de pago (USD 5 al mes) o mover el procesamiento fuera del Worker.
+- **Plan de pago de Workers:** decisión pospuesta; ver la sección siguiente.
 - **#5 Modelos LLM:** models.dev no publica fechas de retiro, así que `retirement_date` siempre es `null` y un modelo que ya no aparece sale como `unknown`, no como `retired`.
 - Probar un pago real de punta a punta en Base Sepolia con una wallet de prueba.
+
+## Decisión pospuesta: plan de pago de Workers
+
+**Estado (20 dic 2026):** se decidió seguir en el plan gratuito por ahora y contratar el de pago (unos USD 5 al mes) más adelante. Hay que resolverlo antes de lanzar en mainnet.
+
+**Qué no funciona en el plan gratuito:**
+
+- **CPU del cron (afecta a #5 y #7):** la sincronización descarga y procesa ~7 MB de JSON de models.dev y ~3 MB de endoflife.date. Solo armar el índice de models.dev tarda ~25 ms en Node, y el plan gratuito da 10 ms de CPU por invocación. Lo esperado es que el cron falle. Si KV queda vacío, las herramientas intentan descargar los datos en la primera llamada, lo que también rebasa el límite: #5 y #7 responderían con error hasta que haya datos en KV.
+- **Subpeticiones por petición (afecta a #3, #4 y #6):** el plan gratuito permite 50. Sin caché, #6 con 100 dominios distintos, #4 con 100 paquetes o #3 con 50 sitios pueden rebasarlo. La caché en KV lo reduce en llamadas repetidas. El plan de pago tiene un límite mucho mayor; confirmar la cifra vigente en la documentación de Cloudflare.
+
+Las otras herramientas (#1, #2, #8, #9 y #10) no llaman a terceros y funcionan igual en ambos planes. Las pruebas (`npm test`) corren en local y no dependen del plan.
+
+**Alternativas si se quiere seguir en el plan gratuito más tiempo:**
+
+- Cargar los índices de #5 y #7 a KV desde la máquina local con un script, como ya se hace con los dominios desechables, y quitar la sincronización del cron.
+- Bajar los máximos por lote de #3, #4 y #6 para no pasar de 50 subpeticiones.
+
+**Cuándo decidir:** antes del pago de prueba de punta a punta si se quiere probar #5 y #7 desplegados, y a más tardar antes de pasar a mainnet.
