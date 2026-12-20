@@ -2,6 +2,12 @@
   "name": "agent-utils",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AntonioBobadilla/agent-utils.git"
+  },
+  "homepage": "https://agent-utils.dev",
   "description": "Portafolio de micro-herramientas para agentes de IA, cobradas por uso con x402. Un solo Cloudflare Worker.",
   "type": "module",
   "scripts": {

@@ -95,7 +95,7 @@ test/                 compat (librerías en workerd), app (endpoints y validaci�
 | zod | 4.x | `z.toJSONSchema` para OpenAPI y Bazaar |
 | vitest + @cloudflare/vitest-plugin | 5.x + 1.13 | `vitest-pool-workers` está deprecado |
 
-Licencias: todas MIT o Apache-2.0. Fuentes de datos: models.dev (MIT), endoflife.date (MIT), disposable-email-domains (MIT).
+Licencia del proyecto: MIT (ver `LICENSE`). Licencias de las dependencias: todas MIT o Apache-2.0. Fuentes de datos: models.dev (MIT), endoflife.date (MIT), disposable-email-domains (MIT).
 
 ## Pendientes antes de producción
 
