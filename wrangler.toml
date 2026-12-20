@@ -42,7 +42,7 @@ FACILITATOR_URL = "https://x402.org/facilitator"
 # Tu wallet que recibe los USDC. No es secreta: es una dirección pública.
 WALLET_ADDRESS = "0x0000000000000000000000000000000000000000"
 SERVICE_NAME = "Agent Utils"
-PUBLIC_BASE_URL = "http://localhost:8787"
+PUBLIC_BASE_URL = "https://agent-utils.tblabs.workers.dev"
 # Tamaño máximo del body en bytes (se valida antes de cualquier lógica).
 MAX_BODY_BYTES = "65536"
 # Llamadas gratis al día por IP a las herramientas de pago. "0" la desactiva.

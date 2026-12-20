@@ -2,6 +2,8 @@
 
 Portafolio de 10 micro-herramientas deterministas (las 10 implementadas) para agentes de IA, cobradas por uso con **x402** (USDC en Base), en **un solo Cloudflare Worker**.
 
+**Desplegado (testnet):** https://agent-utils.tblabs.workers.dev
+
 ## Arrancar en local
 
 ```bash
@@ -92,6 +94,8 @@ Licencias: todas MIT o Apache-2.0. Fuentes de datos: models.dev (MIT), endoflife
 ## Decisión pospuesta: plan de pago de Workers
 
 **Estado (20 dic 2026):** se decidió seguir en el plan gratuito por ahora y contratar el de pago (unos USD 5 al mes) más adelante. Hay que resolverlo antes de lanzar en mainnet.
+
+**Prueba real (20 dic 2026, desplegado en el plan gratuito):** con KV vacío, la primera llamada a #5 y a #7 descargó los datos, armó el índice y respondió bien (unos 1 s cada una); `data:models` y `data:eol` quedaron en KV. O sea, el límite de CPU no se aplicó como se esperaba en esta prueba. Falta ver si el cron diario corre bien (revisar `last_sync` en `/health` después de las 09:17 UTC) y si se mantiene con más tráfico. Lo de abajo era la estimación previa.
 
 **Qué no funciona en el plan gratuito:**
 
