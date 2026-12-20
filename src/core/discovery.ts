@@ -110,7 +110,7 @@ export function llmsTxt(env: Env): string {
     "## Free",
     "",
     ...(freeCallsPerDay(env) > 0
-      ? [`- ${freeCallsPerDay(env)} free calls per day per IP to any paid tool: just call it without a payment. Headers x-free-quota-limit and x-free-quota-remaining show your balance; after that you get the normal 402.`]
+      ? [`- ${freeCallsPerDay(env)} free calls per day per IP to any paid tool: just call it without a payment. Headers x-free-quota-limit and x-free-quota-remaining show your balance; after that you get the normal 402. Send x-free-quota: skip to always pay instead.`]
       : []),
     `- OpenAPI: ${env.PUBLIC_BASE_URL}/openapi.json`,
     `- Sample input and output for any tool: POST ${env.PUBLIC_BASE_URL}/v1/demo/<tool>`,

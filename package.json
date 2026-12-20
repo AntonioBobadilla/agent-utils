@@ -13,7 +13,9 @@
     "typecheck": "tsc --noEmit",
     "cf-typegen": "wrangler types",
     "data:disposable": "node scripts/build-disposable-kv.ts && wrangler kv bulk put dist/disposable-kv.json --binding AGENT_KV --remote",
-    "data:disposable:build": "node scripts/build-disposable-kv.ts"
+    "data:disposable:build": "node scripts/build-disposable-kv.ts",
+    "pay:wallet": "node scripts/pay-test.ts --new-wallet",
+    "pay:test": "node scripts/pay-test.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.4.0",
@@ -35,6 +37,7 @@
     "@types/js-yaml": "^4.0.9",
     "disposable-email-domains": "^1.0.62",
     "typescript": "^7.1.2",
+    "viem": "2.58.14",
     "vitest": "^5.1.2",
     "wrangler": "^4.176.0"
   },

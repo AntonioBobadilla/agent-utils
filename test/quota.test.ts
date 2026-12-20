@@ -35,6 +35,14 @@ describe("cuota gratuita diaria (3 en pruebas, 100 en producción)", () => {
     expect(other.headers.get("x-free-quota-remaining")).toBe("2");
   });
 
+  it("con x-free-quota: skip la petición va directo al cobro y no gasta cuota", async () => {
+    const skipped = await call("203.0.113.7", valid, { "x-free-quota": "skip" });
+    expect([402, 503]).toContain(skipped.status);
+    expect(skipped.headers.get("x-free-quota-remaining")).toBeNull();
+    const free = await call("203.0.113.7", valid);
+    expect(free.headers.get("x-free-quota-remaining")).toBe("2");
+  });
+
   it("una petición que trae un pago no gasta cuota", async () => {
     const paid = await call("203.0.113.5", valid, { "payment-signature": "not-a-real-payment" });
     expect(paid.headers.get("x-free-quota-remaining")).toBeNull();

@@ -25,6 +25,17 @@ curl -i -X POST http://localhost:8787/v1/cron -H 'content-type: application/json
   -d '{"expression":"0 9 * * 1-5","timezone":"America/Mexico_City"}'                      # → 402 con PAYMENT-REQUIRED
 ```
 
+## Pago de prueba (Base Sepolia)
+
+```
+npm run pay:wallet                 # crea una wallet de prueba; la llave queda en .env.local (excluido de git)
+npm run pay:test -- --sign-only    # 402 y firma, sin mandar el pago: no gasta nada
+npm run pay:test                   # paga una llamada a /v1/cron en la API desplegada
+npm run pay:test -- eol            # u otra herramienta; --url http://localhost:8787 para local
+```
+
+La wallet solo necesita USDC de Base Sepolia (https://faucet.circle.com), no ETH: el pago es una firma y el facilitador paga el gas. El script solo paga en Base Sepolia, nunca más de 0.01 USDC por llamada, y manda `x-free-quota: skip` para que la cuota gratuita no lo intercepte.
+
 ## Estructura
 
 ```
@@ -64,7 +75,7 @@ test/                 compat (librerías en workerd), app (endpoints y validaci�
 
 **Flujo de una petición de pago:** tamaño del body y validación primero (nadie paga por una petición inválida) → cuota gratuita → x402 → herramienta. x402 solo liquida el pago si la respuesta es exitosa, así que una respuesta con error (400, 500, 501) no cobra.
 
-**Cuota gratuita:** `FREE_CALLS_PER_DAY` llamadas al día por IP (100 por defecto; `"0"` la desactiva) a cualquier herramienta de pago, sin wallet. Las respuestas traen `x-free-quota-limit` y `x-free-quota-remaining`; al agotarse, la petición recibe el 402 normal. Una petición que ya trae un pago x402 no gasta cuota. Solo aplica a REST: en MCP todas las llamadas se cobran.
+**Cuota gratuita:** `FREE_CALLS_PER_DAY` llamadas al día por IP (100 por defecto; `"0"` la desactiva) a cualquier herramienta de pago, sin wallet. Las respuestas traen `x-free-quota-limit` y `x-free-quota-remaining`; al agotarse, la petición recibe el 402 normal. Una petición que ya trae un pago x402, o el encabezado `x-free-quota: skip`, no gasta cuota y va directo al cobro. Solo aplica a REST: en MCP todas las llamadas se cobran.
 
 **Demo:** `/v1/demo/:tool` tiene un límite de 30 peticiones por minuto por IP (binding `DEMO_LIMITER`); al pasarlo responde 429.
 
