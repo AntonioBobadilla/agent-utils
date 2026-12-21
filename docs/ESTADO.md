@@ -77,6 +77,7 @@ Todo se hizo el 20 de diciembre de 2026.
 18. **x402-list.com.** Se agregó un 402 en `GET /v1/:tool` (mismas condiciones de pago; la herramienta solo se ejecuta con `POST`) para que los directorios que sondean sin body vean el precio. Se envió la solicitud: su sondeo encontró los 10 endpoints sin errores y quedó en revisión manual.
 19. **Cuota gratuita de 15.** Bajó de 100 a 15 llamadas al día por IP en REST: 100 al día cubría el uso de un desarrollador con su propio agente sin que pagara nunca, y lo gratis no cuenta en los rankings de los directorios, que miden pagos en la cadena.
 20. **Métricas.** Cada llamada a una herramienta (REST, demo y MCP) se guarda en la base D1 `agent-utils-metrics`, sin IPs. `npm run metrics` arma el reporte semanal y lo cuadra con las transferencias de USDC que llegan a la wallet en Base. Empezó a registrar el 21-dic-2026; el pago real del 20-dic aparece solo en la cadena.
+21. **Métricas verificadas con un pago real (21-dic-2026).** Un pago de 0.002 USDC por `/v1/cron`, de la wallet pagadora de prueba a la de Rabby ([tx](https://basescan.org/tx/0xc30869cb4df718d5aaba8acf4772fd112be73d6fc44c160404dc71bb4c39ecf8)), quedó en D1 como `paid` con pagador, monto, transacción y red. El reporte lo contó como pago propio (no externo) y el cuadre con la cadena lo encontró en Base.
 
 ## Decisiones y por qué
 
@@ -110,7 +111,7 @@ Ninguna llave privada está en el repositorio.
 | Cron diario | 09:17 UTC: sincroniza models.dev y endoflife.date |
 | Llaves de Coinbase | Secretos del Worker `CDP_API_KEY_ID` y `CDP_API_KEY_SECRET` (llave Ed25519 sin permisos sobre ninguna cuenta) |
 | Llave del registro de MCP | Privada en `.env.local` (`MCP_REGISTRY_PRIVATE_KEY`); la pública está en `wrangler.toml` (`MCP_REGISTRY_AUTH`) |
-| Wallet pagadora de prueba | `0x99984BBcDBD18C39446ABDd56dd8DAdD32A50D34`, llave en `.env.local` (`TEST_PAYER_PRIVATE_KEY`). Le quedan unos 4.80 USDC en Base para pruebas. Solo para pruebas: su llave está en texto plano. |
+| Wallet pagadora de prueba | `0x99984BBcDBD18C39446ABDd56dd8DAdD32A50D34`, llave en `.env.local` (`TEST_PAYER_PRIVATE_KEY`). Le quedan unos 4.796 USDC en Base para pruebas (21-dic-2026). Solo para pruebas: su llave está en texto plano. |
 | Wallet que cobra | `0x80E09369882126BaAbb5c7C2C1E044eCBd510717` (Rabby). Su frase de recuperación la guarda el dueño, fuera del proyecto. |
 | Ficha de LobeHub | `directorios/lobehub/lhm.plugin.json`. La sesión de `lhm` se guarda en la computadora del dueño, no en el repositorio. |
 

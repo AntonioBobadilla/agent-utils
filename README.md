@@ -123,6 +123,8 @@ npm run metrics -- --no-chain         # sin cuadre con la cadena
 
 El reporte da, en total y por herramienta: llamadas, llamadas que no pagan (gratis, 402, demo, inválidas, errores), llamadas pagadas externas y propias, compradores únicos externos, tasa de repetición (compradores que pagaron en 2 o más días), ingresos, comisiones de Coinbase (USD 0.001 por liquidación después de 1,000 al mes), infraestructura prorrateada, costo por llamada y margen neto. Al final cuadra los cobros con las transferencias de USDC que llegaron a la wallet en Base (RPC público de publicnode; se cambia con `METRICS_RPC_URL`). Las wallets propias (la que cobra y la pagadora de prueba) no cuentan como compradores; se pueden sumar más con `METRICS_OWN_WALLETS`. Cada reporte se guarda en `privado/metricas/AAAA-MM-DD.md`, excluido de git.
 
+Verificado el 21-dic-2026 con un pago real de 0.002 USDC ([tx](https://basescan.org/tx/0xc30869cb4df718d5aaba8acf4772fd112be73d6fc44c160404dc71bb4c39ecf8)): quedó registrado como `paid` y el cuadre lo encontró en la cadena. El pago real del 20-dic-2026 es anterior a las métricas, así que en los reportes que incluyan ese día aparece como "solo en la cadena".
+
 ## Directorios
 
 | Directorio | Estado | Cómo |
