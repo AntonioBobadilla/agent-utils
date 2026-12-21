@@ -123,9 +123,9 @@ Ninguna llave privada está en el repositorio.
 |---|---|
 | Registro oficial de MCP | **Publicado**: `dev.agent-utils/dev-tools` y `dev.agent-utils/web-tools` |
 | Glama | **Publicado y reclamado** el 20-dic-2026: https://glama.ai/mcp/connectors/dev.agent-utils/dev-tools y https://glama.ai/mcp/connectors/dev.agent-utils/web-tools. Importadas del registro oficial; reclamadas por dominio con `/.well-known/glama.json`. |
-| x402 Bazaar | **Pendiente.** Se cataloga solo cuando Coinbase liquida pagos, y el 402 ya trae el bloque `bazaar`. Tras el primer pago real todavía no aparecía entre 52,598 servicios. |
+| x402 Bazaar | **Pendiente.** Se cataloga solo cuando Coinbase liquida pagos, y el 402 del `POST` trae el bloque `bazaar`. Revisado el 21-dic-2026, después de 2 pagos reales por `/v1/cron`: no aparece entre 52,027 recursos. Las 25 coincidencias con "agent-utils" son de otros servicios con el mismo nombre (por ejemplo `agent-utils.run402.com`), así que conviene buscar por `agent-utils.dev`. |
 | Agentic.Market | **Pendiente**: toma su catálogo del Bazaar. |
-| x402-list.com | **En revisión** desde el 20-dic-2026 (solicitud `f2053be4-41c0-4e89-8dab-4ea7c0aa20a2`). El resultado llega por correo. |
+| x402-list.com | **En revisión** desde el 20-dic-2026 (solicitud `f2053be4-41c0-4e89-8dab-4ea7c0aa20a2`). El resultado llega por correo. Al 21-dic-2026 todavía no aparece en su API pública. |
 | MCP.so | **No publicado**: solo tiene opciones de pago. |
 | Smithery | **No aplica**: ahora es parte de Arcade, que ya no lista servidores de terceros. |
 | LobeHub | **Publicado** el 20-dic-2026: https://lobehub.com/mcp/antoniobobadilla-agent-utils (`/mcp/dev`). Una ficha por repositorio, así que `/mcp/web` no tiene ficha propia. |
