@@ -135,7 +135,7 @@ Hay al menos 5 proyectos más llamados "agent-utils" en el registro oficial, var
 ## Pendientes
 
 1. **Revisar el cron diario (21-dic-2026).** Después de las 09:17 UTC, `last_sync` en `/health` debe dejar de ser `null`. Si sigue en `null`, el plan gratuito no alcanza: contratar el de pago (unos USD 5 al mes) o cargar los índices desde local. Ver la sección del plan de pago en el [README](../README.md).
-2. **Próximos días: revisar el x402 Bazaar y Agentic.Market.** Si después de unos días la API no aparece, investigar por qué; puede hacer falta más de un pago o un cambio en los metadatos. Revisar también el resultado de x402-list.com.
+2. **Próximos días: revisar el x402 Bazaar y Agentic.Market.** Si después de unos días la API no aparece, investigar por qué; puede hacer falta más de un pago o un cambio en los metadatos. Revisar también el resultado de x402-list.com. Cuando x402-list apruebe la ficha, corregir su descripción, que todavía dice "$0.002 per call" (se cambia con `POST /api/v1/services/{slug}/request-update`, que pide el correo de contacto).
 3. **Próxima semana: actores de Apify** para las 2 o 3 herramientas con más uso.
 4. **Métricas:** correr `npm run metrics` cada semana (el reporte se guarda en `privado/metricas/`) y hacer las revisiones a los 90 días (20-mar-2027), 6 meses y 12 meses del lanzamiento. En la de 90 días, si no hay pagadores externos, se ajustan descripciones y listados sin agregar herramientas.
 5. **Actualizar los directorios cuando cambien las herramientas:** subir `version` en `package.json`, correr `npm run mcp:publish` y actualizar la ficha de LobeHub.
