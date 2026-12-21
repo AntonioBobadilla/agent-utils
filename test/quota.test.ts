@@ -9,7 +9,7 @@ const call = (ip: string, body: unknown, headers: Record<string, string> = {}) =
   });
 const valid = { expression: "0 9 * * *", from: "2026-12-20T00:00:00Z", count: 1 };
 
-describe("cuota gratuita diaria (3 en pruebas, 100 en producción)", () => {
+describe("cuota gratuita diaria (3 en pruebas, 15 en producción)", () => {
   it("las primeras llamadas sin pago se ejecutan gratis y descuentan la cuota", async () => {
     const remaining: (string | null)[] = [];
     for (let i = 0; i < 3; i++) {

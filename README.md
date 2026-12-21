@@ -110,6 +110,19 @@ Licencia del proyecto: MIT (ver `LICENSE`). Licencias de las dependencias: todas
 - ~~Pago real en mainnet~~ Hecho el 20-dic-2026: 0.002 USDC por `/v1/cron`, liquidado por el facilitador de CDP en Base ([tx](https://basescan.org/tx/0x2fcabae3f8d720b0265a2f0c0c6a35e6d7ae6ba96fb25d6a5fb44e0ed094190a)), de la wallet pagadora de prueba a la de Rabby. A la pagadora le quedan unos 4.80 USDC para más pruebas.
 - ~~Probar un pago real de punta a punta en Base Sepolia~~ Hecho el 20 dic 2026: 0.0005 USDC por `/v1/cron`, tx `0x4b766ab75d7d5a625c72e0f8e241d795e06e76b036bdb3bad2740057fced4a91`.
 
+## Métricas
+
+Cada llamada a una herramienta (REST, demo y MCP) se guarda en la base D1 `agent-utils-metrics` (`src/core/metrics.ts`): herramienta, canal, resultado (`paid`, `free`, `unpaid_402`, `invalid`, `error`), pagador, monto, transacción y tiempo de respuesta. No se guardan IPs. La escritura va en segundo plano y un fallo nunca afecta la respuesta.
+
+```
+npm run metrics                       # últimos 7 días
+npm run metrics -- --days 30          # últimos 30 días
+npm run metrics -- --workers-plan paid   # cuenta USD 5 al mes de Workers
+npm run metrics -- --no-chain         # sin cuadre con la cadena
+```
+
+El reporte da, en total y por herramienta: llamadas, llamadas que no pagan (gratis, 402, demo, inválidas, errores), llamadas pagadas externas y propias, compradores únicos externos, tasa de repetición (compradores que pagaron en 2 o más días), ingresos, comisiones de Coinbase (USD 0.001 por liquidación después de 1,000 al mes), infraestructura prorrateada, costo por llamada y margen neto. Al final cuadra los cobros con las transferencias de USDC que llegaron a la wallet en Base (RPC público de publicnode; se cambia con `METRICS_RPC_URL`). Las wallets propias (la que cobra y la pagadora de prueba) no cuentan como compradores; se pueden sumar más con `METRICS_OWN_WALLETS`. Cada reporte se guarda en `privado/metricas/AAAA-MM-DD.md`, excluido de git.
+
 ## Directorios
 
 | Directorio | Estado | Cómo |

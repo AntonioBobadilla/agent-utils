@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { landing, llmsTxt, openApi } from "./core/discovery";
 import { errorBody, readJsonBody, runTool } from "./core/http";
 import { mcpHandler } from "./core/mcp";
+import { metricsMiddleware, withMcpMetrics } from "./core/metrics";
 import { clientIp, freeQuota } from "./core/quota";
 import { x402 } from "./core/x402";
 import type { Env } from "./env";
@@ -33,6 +34,10 @@ app.get("/.well-known/glama.json", (c) =>
     ? c.json({ $schema: "https://glama.ai/mcp/schemas/connector.json", claim: c.env.GLAMA_CLAIM })
     : c.json(errorBody("not_found", "Not configured."), 404),
 );
+
+// Métricas: registran cada llamada en D1 cuando ya hay respuesta (van antes que todo lo demás).
+app.use("/v1/demo/:tool", metricsMiddleware("demo"));
+app.use("/v1/:tool", metricsMiddleware("rest"));
 
 // Demo gratuita: devuelve el ejemplo del contrato, sin ejecutar lógica ni cobrar.
 app.post("/v1/demo/:tool", async (c) => {
@@ -81,11 +86,11 @@ app.post("/v1/:tool", async (c) => {
 // --- MCP (Streamable HTTP) ----------------------------------------------------
 app.all("/mcp/dev", (c) => {
   const ctx = c.executionCtx as unknown as ExecutionContext;
-  return mcpHandler("dev", c.env, ctx)(c.req.raw, c.env, ctx);
+  return withMcpMetrics(c.req.raw, c.env, ctx, (req) => mcpHandler("dev", c.env, ctx)(req, c.env, ctx));
 });
 app.all("/mcp/web", (c) => {
   const ctx = c.executionCtx as unknown as ExecutionContext;
-  return mcpHandler("web", c.env, ctx)(c.req.raw, c.env, ctx);
+  return withMcpMetrics(c.req.raw, c.env, ctx, (req) => mcpHandler("web", c.env, ctx)(req, c.env, ctx));
 });
 
 app.notFound((c) => c.json(errorBody("not_found", "Not found. See /llms.txt."), 404));

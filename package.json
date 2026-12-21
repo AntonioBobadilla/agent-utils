@@ -23,7 +23,9 @@
     "pay:wallet": "node scripts/pay-test.ts --new-wallet",
     "pay:test": "node scripts/pay-test.ts",
     "mcp:key": "node scripts/mcp-registry.ts --new-key",
-    "mcp:publish": "node scripts/mcp-registry.ts"
+    "mcp:publish": "node scripts/mcp-registry.ts",
+    "metrics": "node scripts/metrics.ts",
+    "db:migrate": "wrangler d1 migrations apply agent-utils-metrics --remote"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.4.0",

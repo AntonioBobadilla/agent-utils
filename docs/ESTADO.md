@@ -76,6 +76,7 @@ Todo se hizo el 20 de diciembre de 2026.
 17. **Glama.** Importó las dos fichas del registro oficial (estado Healthy) y se reclamaron por dominio, sirviendo el token de Glama en `/.well-known/glama.json`.
 18. **x402-list.com.** Se agregó un 402 en `GET /v1/:tool` (mismas condiciones de pago; la herramienta solo se ejecuta con `POST`) para que los directorios que sondean sin body vean el precio. Se envió la solicitud: su sondeo encontró los 10 endpoints sin errores y quedó en revisión manual.
 19. **Cuota gratuita de 15.** Bajó de 100 a 15 llamadas al día por IP en REST: 100 al día cubría el uso de un desarrollador con su propio agente sin que pagara nunca, y lo gratis no cuenta en los rankings de los directorios, que miden pagos en la cadena.
+20. **Métricas.** Cada llamada a una herramienta (REST, demo y MCP) se guarda en la base D1 `agent-utils-metrics`, sin IPs. `npm run metrics` arma el reporte semanal y lo cuadra con las transferencias de USDC que llegan a la wallet en Base. Empezó a registrar el 21-dic-2026; el pago real del 20-dic aparece solo en la cadena.
 
 ## Decisiones y por qué
 
@@ -103,6 +104,7 @@ Ninguna llave privada está en el repositorio.
 |---|---|
 | Worker `agent-utils` | Cloudflare, subdominio `tblabs.workers.dev` y dominio `agent-utils.dev` |
 | KV `AGENT_KV` | Índices de models.dev y endoflife.date, cachés, lista de dominios desechables |
+| D1 `agent-utils-metrics` | Una fila por llamada: herramienta, canal, resultado, pagador, monto y transacción. Sin IPs. Tabla en `migrations/`; se aplica con `npm run db:migrate`. |
 | Durable Object `FreeQuota` | Cuota gratuita por IP |
 | Rate limit `DEMO_LIMITER` | 30 peticiones por minuto por IP en la demo |
 | Cron diario | 09:17 UTC: sincroniza models.dev y endoflife.date |
@@ -132,7 +134,7 @@ Hay al menos 5 proyectos más llamados "agent-utils" en el registro oficial, var
 1. **Revisar el cron diario (21-dic-2026).** Después de las 09:17 UTC, `last_sync` en `/health` debe dejar de ser `null`. Si sigue en `null`, el plan gratuito no alcanza: contratar el de pago (unos USD 5 al mes) o cargar los índices desde local. Ver la sección del plan de pago en el [README](../README.md).
 2. **Próximos días: revisar el x402 Bazaar y Agentic.Market.** Si después de unos días la API no aparece, investigar por qué; puede hacer falta más de un pago o un cambio en los metadatos. Revisar también el resultado de x402-list.com.
 3. **Próxima semana: actores de Apify** para las 2 o 3 herramientas con más uso.
-4. **Métricas:** montar el tablero semanal (llamadas pagadas, pagadores únicos e ingreso neto por canal) y hacer las revisiones a los 90 días (20-mar-2027), 6 meses y 12 meses del lanzamiento. En la de 90 días, si no hay pagadores externos, se ajustan descripciones y listados sin agregar herramientas.
+4. **Métricas:** correr `npm run metrics` cada semana (el reporte se guarda en `privado/metricas/`) y hacer las revisiones a los 90 días (20-mar-2027), 6 meses y 12 meses del lanzamiento. En la de 90 días, si no hay pagadores externos, se ajustan descripciones y listados sin agregar herramientas.
 5. **Actualizar los directorios cuando cambien las herramientas:** subir `version` en `package.json`, correr `npm run mcp:publish` y actualizar la ficha de LobeHub.
 
 Hechos: repositorio público en GitHub, ficha en LobeHub, fichas reclamadas en Glama, solicitud enviada a x402-list.com y 402 en `GET` para los directorios (20-dic-2026). Descartados: Smithery (ya no acepta servidores externos) y MCP.so (solo de pago).
@@ -154,6 +156,8 @@ npx wrangler deploy                   # despliega a agent-utils.dev
 npm run pay:test -- --mainnet         # pago real de 0.002 USDC con la wallet pagadora de prueba
 npm run pay:test -- --mainnet --sign-only   # el mismo flujo, sin pagar
 npm run mcp:publish                   # publica en el registro oficial (subir "version" en package.json antes)
+npm run metrics                       # reporte de métricas de 7 días (--days 30, --workers-plan paid, --no-chain)
+npm run db:migrate                    # aplica las migraciones de D1 en producción
 npm run data:disposable               # recarga la lista de dominios desechables en KV
 npx @lobehub/market-cli plugin update --dir directorios/lobehub   # actualiza la ficha de LobeHub (pide lhm login)
 ```

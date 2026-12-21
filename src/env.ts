@@ -22,6 +22,8 @@ export interface Env {
   MCP_REGISTRY_AUTH?: string;
   /** Token de verificación de dominio de Glama, servido en /.well-known/glama.json; es público. */
   GLAMA_CLAIM?: string;
+  /** Base D1 de métricas: una fila por llamada (ver migrations/ y scripts/metrics.ts). */
+  METRICS?: D1Database;
   /** Llamadas gratis al día por IP a las herramientas de pago. "0" la desactiva. */
   FREE_CALLS_PER_DAY?: string;
 }

@@ -14,6 +14,14 @@ binding = "AGENT_KV"
 # y pega aquí el id que te devuelve.
 id = "b606884f8876409a9c189998f972ab43"
 
+# Métricas: una fila por llamada a una herramienta (sin IPs). La consulta scripts/metrics.ts.
+# La tabla se crea con:  npx wrangler d1 migrations apply agent-utils-metrics --remote
+[[d1_databases]]
+binding = "METRICS"
+database_name = "agent-utils-metrics"
+database_id = "08f9f6df-cf1e-41f8-be6d-6a357212a297"
+migrations_dir = "migrations"
+
 # Cuota gratuita: un Durable Object por IP cuenta las llamadas del día.
 [[durable_objects.bindings]]
 name = "QUOTA"
