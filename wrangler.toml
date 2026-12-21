@@ -58,4 +58,4 @@ GLAMA_CLAIM = "glama_claim_TyKK6CVeWfZ_HUpqKtsR5HLY5D0IDFgT"
 # Tamaño máximo del body en bytes (se valida antes de cualquier lógica).
 MAX_BODY_BYTES = "65536"
 # Llamadas gratis al día por IP a las herramientas de pago. "0" la desactiva.
-FREE_CALLS_PER_DAY = "100"
+FREE_CALLS_PER_DAY = "15"

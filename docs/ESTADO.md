@@ -55,7 +55,7 @@ Todo se hizo el 20 de diciembre de 2026.
 1. **Núcleo y herramientas.** Se construyó el registro único de herramientas (`defineTool()`), del que salen el cobro x402, OpenAPI, `llms.txt`, MCP y la demo. Después se implementaron las 10 herramientas con sus pruebas.
 2. **Repositorio git.** Se inicializó con la rama `main`, sin remoto.
 3. **Funciones de producción:**
-   - cuota gratuita de 100 llamadas al día por IP;
+   - cuota gratuita de 100 llamadas al día por IP (después bajó a 15, ver el paso 19);
    - límite de 30 peticiones por minuto en la demo;
    - fuente y fecha en las respuestas que usan datos de terceros;
    - pruebas de punta a punta de MCP;
@@ -75,6 +75,7 @@ Todo se hizo el 20 de diciembre de 2026.
 16. **Smithery descartado.** Ahora es parte de Arcade, que ya no acepta servidores de terceros.
 17. **Glama.** Importó las dos fichas del registro oficial (estado Healthy) y se reclamaron por dominio, sirviendo el token de Glama en `/.well-known/glama.json`.
 18. **x402-list.com.** Se agregó un 402 en `GET /v1/:tool` (mismas condiciones de pago; la herramienta solo se ejecuta con `POST`) para que los directorios que sondean sin body vean el precio. Se envió la solicitud: su sondeo encontró los 10 endpoints sin errores y quedó en revisión manual.
+19. **Cuota gratuita de 15.** Bajó de 100 a 15 llamadas al día por IP en REST: 100 al día cubría el uso de un desarrollador con su propio agente sin que pagara nunca, y lo gratis no cuenta en los rankings de los directorios, que miden pagos en la cadena.
 
 ## Decisiones y por qué
 
@@ -91,6 +92,7 @@ Todo se hizo el 20 de diciembre de 2026.
 | En LobeHub, la ficha de `/mcp/dev` | LobeHub acepta una sola ficha por repositorio; `/mcp/dev` tiene 7 de las 10 herramientas. |
 | Licencia MIT | El negocio es cobrar por la API, no por el código; MIT atrae más a desarrolladores. |
 | Commits con el correo privado de GitHub | Para que el repositorio público no muestre ningún correo real. El repositorio tiene configurada esa identidad localmente. |
+| Cuota gratuita de 15 llamadas al día por IP | Alcanza para probar una herramienta con datos reales; el uso constante se cobra. Con 100 al día (unas 3,000 al mes por IP), el cliente esperado no habría pagado nunca. |
 | Plan gratuito de Workers por ahora | En la prueba real, #5 y #7 funcionaron en el plan gratuito. Falta confirmar el cron diario. |
 
 ## Infraestructura y cuentas
@@ -141,7 +143,7 @@ Hechos: repositorio público en GitHub, ficha en LobeHub, fichas reclamadas en G
 - **#6 Email:** `ok` no garantiza que el buzón exista, porque no se habla SMTP con el servidor.
 - **#10 RLS:** analiza un archivo a la vez. Si RLS se activa en otra migración, la tabla sale como faltante.
 - **Plan gratuito de Workers:** límite de 50 subpeticiones por petición. Lotes grandes sin caché en #3, #4 y #6 pueden rebasarlo.
-- **Cuota gratuita:** solo aplica a REST; en MCP todas las llamadas se cobran.
+- **Cuota gratuita:** 15 llamadas al día por IP, solo en REST; en MCP todas las llamadas se cobran. Se cuenta por IP, así que un agente con IPs que cambian puede rebasarla.
 
 ## Operación
 
