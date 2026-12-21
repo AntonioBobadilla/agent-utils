@@ -17,7 +17,7 @@ Falta confirmar que el cron diario corre en el plan gratuito, el resultado de x4
 | API | https://agent-utils.dev (respaldo: https://agent-utils.tblabs.workers.dev) |
 | Red de cobro | Base mainnet (`eip155:8453`), USDC |
 | Facilitador | Coinbase (CDP), `https://api.cdp.coinbase.com/platform/v2/x402` |
-| Precio | USD 0.002 por llamada, las 10 herramientas |
+| Precio | USD 0.01 (paquetes y email, lotes de hasta 100), USD 0.005 (permiso de rastreo, EOL y modelos LLM, lotes de hasta 50) y USD 0.002 (las otras 5) |
 | Wallet que cobra | `0x80E09369882126BaAbb5c7C2C1E044eCBd510717` (Rabby, propia) |
 | Servidores MCP | `https://agent-utils.dev/mcp/dev` y `https://agent-utils.dev/mcp/web` |
 | Registro oficial de MCP | `dev.agent-utils/dev-tools` y `dev.agent-utils/web-tools` (versión 0.1.0) |
@@ -29,7 +29,7 @@ Falta confirmar que el cron diario corre en el plan gratuito, el resultado de x4
 
 ## Herramientas
 
-Todas cuestan USD 0.002 por llamada y tienen una demo gratuita en `POST /v1/demo/:tool`.
+Precios por llamada desde el 21-dic-2026: USD 0.01 para paquetes y email (lotes de hasta 100), USD 0.005 para permiso de rastreo, EOL y modelos LLM (lotes de hasta 50) y USD 0.002 para las demás. Todas tienen una demo gratuita en `POST /v1/demo/:tool`.
 
 | # | Endpoint | Herramienta MCP | Servidor MCP | Qué hace |
 |---|---|---|---|---|
@@ -78,6 +78,7 @@ Todo se hizo el 20 de diciembre de 2026.
 19. **Cuota gratuita de 15.** Bajó de 100 a 15 llamadas al día por IP en REST: 100 al día cubría el uso de un desarrollador con su propio agente sin que pagara nunca, y lo gratis no cuenta en los rankings de los directorios, que miden pagos en la cadena.
 20. **Métricas.** Cada llamada a una herramienta (REST, demo y MCP) se guarda en la base D1 `agent-utils-metrics`, sin IPs. `npm run metrics` arma el reporte semanal y lo cuadra con las transferencias de USDC que llegan a la wallet en Base. Empezó a registrar el 21-dic-2026; el pago real del 20-dic aparece solo en la cadena.
 21. **Métricas verificadas con un pago real (21-dic-2026).** Un pago de 0.002 USDC por `/v1/cron`, de la wallet pagadora de prueba a la de Rabby ([tx](https://basescan.org/tx/0xc30869cb4df718d5aaba8acf4772fd112be73d6fc44c160404dc71bb4c39ecf8)), quedó en D1 como `paid` con pagador, monto, transacción y red. El reporte lo contó como pago propio (no externo) y el cuadre con la cadena lo encontró en Base.
+22. **Precios por lote (21-dic-2026).** Las herramientas que procesan lotes subieron: paquetes y email a USD 0.01, permiso de rastreo, EOL y modelos LLM a USD 0.005. Las demás siguen en USD 0.002. Se actualizó la ficha de LobeHub (versión 0.2.0); x402-list y Glama leen los precios directamente de la API.
 
 ## Decisiones y por qué
 
@@ -86,6 +87,7 @@ Todo se hizo el 20 de diciembre de 2026.
 | Un solo Worker para las 10 herramientas | El costo marginal de cada herramienta es casi cero y hay una sola base de código que mantener. |
 | Facilitador de Coinbase en mainnet | El público de x402.org solo admite testnets (no `eip155:8453`). El de Coinbase da gratis las primeras 1,000 transacciones del mes y alimenta el x402 Bazaar. |
 | USD 0.002 por llamada, igual para todas | Coinbase rechaza 0.0005 y cobra USD 0.001 por transacción después de 1,000 al mes; a 0.002 quedan 0.001 de margen. |
+| Precios por lote: USD 0.01 (hasta 100 elementos) y USD 0.005 (hasta 50) | En x402-list, los servicios que cobran más de USD 10 al mes cobran USD 0.01 por llamada (mediana), 5 veces nuestro precio original. Un lote lleno sigue costando USD 0.0001 por elemento, y la comisión de Coinbase (USD 0.001) pasa de llevarse el 50% del precio a llevarse del 10% al 20%. |
 | JWT de Coinbase firmado con WebCrypto | El paquete oficial depende del SDK completo de Coinbase (zod 3 y dependencias de Node), que no corre bien en Workers. |
 | Wallet propia (Rabby) en lugar de la dirección de un exchange | Los exchanges no acreditan depósitos tan pequeños y pueden perderse; además, la dirección de un exchange queda ligada a una cuenta verificada. Los fondos se juntan en la wallet y se mandan al exchange de vez en cuando, por la red Base. |
 | Dominio propio `agent-utils.dev` | Desacopla la URL de Cloudflare, evita los bloqueos que sufre `workers.dev` y fija el nombre en el registro oficial de MCP (`dev.agent-utils/…`). |

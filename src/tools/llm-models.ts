@@ -152,7 +152,7 @@ export const llmModelsTool = defineTool({
   title: "LLM model ID check",
   description:
     "Validates LLM model IDs across providers and returns their lifecycle status, context window and token prices. Use it before writing a model ID into code or config.",
-  priceUsd: 0.002,
+  priceUsd: 0.005,
   mcpGroup: "dev",
   tags: ["llm", "models", "deprecation", "pricing"],
   input: z.object({

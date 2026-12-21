@@ -102,7 +102,7 @@
       },
       "_meta": {
         "agents-x402/paymentRequired": true,
-        "agents-x402/priceUSD": 0.002
+        "agents-x402/priceUSD": 0.01
       }
     },
     {
@@ -135,7 +135,7 @@
       },
       "_meta": {
         "agents-x402/paymentRequired": true,
-        "agents-x402/priceUSD": 0.002
+        "agents-x402/priceUSD": 0.005
       }
     },
     {
@@ -182,7 +182,7 @@
       },
       "_meta": {
         "agents-x402/paymentRequired": true,
-        "agents-x402/priceUSD": 0.002
+        "agents-x402/priceUSD": 0.005
       }
     },
     {
@@ -274,5 +274,5 @@
       }
     }
   ],
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

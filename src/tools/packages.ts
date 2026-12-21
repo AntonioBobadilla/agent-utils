@@ -83,7 +83,7 @@ export const packagesTool = defineTool({
   title: "Package existence check",
   description:
     "Checks in batch whether npm or PyPI packages exist, whether they are deprecated, and their latest version. Call it before installing or recommending dependencies to catch hallucinated or abandoned packages.",
-  priceUsd: 0.002,
+  priceUsd: 0.01,
   mcpGroup: "dev",
   tags: ["npm", "pypi", "dependencies", "supply-chain"],
   input: z.object({

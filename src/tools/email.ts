@@ -85,7 +85,7 @@ export const emailTool = defineTool({
   title: "Email validation",
   description:
     "Validates email addresses in batch: syntax, MX records and disposable domains. Emails are not stored. Use it before sending or saving contact lists.",
-  priceUsd: 0.002,
+  priceUsd: 0.01,
   mcpGroup: "web",
   tags: ["email", "validation", "mx", "disposable"],
   input: z.object({ emails: z.array(z.string().trim().min(1).max(320)).min(1).max(100) }),

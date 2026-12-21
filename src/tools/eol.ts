@@ -110,7 +110,7 @@ export const eolTool = defineTool({
   title: "End-of-life version check",
   description:
     "Checks in batch whether versions of runtimes, frameworks, databases and OS images are end-of-life or near it, with the latest patch and supported release. Use it before scaffolding or auditing a project.",
-  priceUsd: 0.002,
+  priceUsd: 0.005,
   mcpGroup: "dev",
   tags: ["eol", "versions", "security", "devtools"],
   input: z.object({

@@ -103,6 +103,7 @@ Licencia del proyecto: MIT (ver `LICENSE`). Licencias de las dependencias: todas
 - **Precios contra CDP:**
   - CDP rechaza los pagos de 0.0005 USDC con `amount_too_low`; 0.001 sí pasa. Las cinco herramientas de 0.0005 (cron, fechas, Unicode oculto, modelos LLM, permiso de rastreo) no habrían podido cobrar con CDP a ese precio.
   - CDP cobra USD 0.001 por transacción después de las primeras 1,000 del mes ([precios](https://docs.cdp.coinbase.com/x402/seller/facilitator#pricing)). Con ese costo, una herramienta de 0.001 deja cero, y una de 0.002 deja la mitad.
+  - Decisión del 21-dic-2026: las herramientas por lote suben a USD 0.01 (paquetes y email, hasta 100 elementos) y USD 0.005 (permiso de rastreo, EOL y modelos LLM, hasta 50). Las demás siguen en USD 0.002.
   - Decisión del 20-dic-2026: todas las herramientas cuestan USD 0.002 (antes 0.0005 a 0.002), lo que deja USD 0.001 por llamada después de la comisión de CDP. Con este precio el Worker ya usa el facilitador de CDP en mainnet.
 - **Dominios desechables (#6):** la lista (~120,000 dominios) no se empaqueta en el Worker. Cárgala a KV con `npm run data:disposable` (necesita el ID real de KV) y repítelo al actualizar el paquete `disposable-email-domains`. Mientras no esté cargada, `disposable` sale `null`.
 - **Plan de pago de Workers:** decisión pospuesta; ver la sección siguiente.
