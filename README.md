@@ -137,7 +137,7 @@ Verificado el 21-dic-2026 con un pago real de 0.002 USDC ([tx](https://basescan.
 | MCP.so | No publicado | Ya no tiene opción gratuita: USD 69 o 99, en un solo pago (20-dic-2026). |
 | Smithery | No aplica | Ahora es parte de Arcade, una plataforma empresarial con catálogo propio; ya no acepta servidores de terceros. |
 | LobeHub | Publicado | https://lobehub.com/mcp/antoniobobadilla-agent-utils (servidor `/mcp/dev`, 7 herramientas). LobeHub acepta una sola ficha por repositorio, así que `/mcp/web` no tiene ficha propia. La ficha vive en `directorios/lobehub/lhm.plugin.json`; para actualizarla: `npx @lobehub/market-cli plugin update --dir directorios/lobehub` (pide `lhm login`). |
-| x402-list.com | En revisión | Enviado el 20-dic-2026 por su API (`POST https://x402-list.com/api/v1/submit`, gratis con dominio propio). Su sondeo encontró los 10 endpoints sin errores; falta la revisión manual, cuyo resultado llega al correo de contacto. Sondea cada 5 a 15 minutos con `GET` sin pago, por eso `GET /v1/:tool` responde 402. |
+| x402-list.com | Publicado | https://x402-list.com/services/agent-utils, aprobada el 21-dic-2026. Se envió el 20-dic-2026 por su API (`POST https://x402-list.com/api/v1/submit`, gratis con dominio propio). Los precios los toma de la API; nombre, descripción, sitio, categoría y endpoints se cambian en https://x402-list.com/services/agent-utils/update con una prueba de dominio. Sondea cada 5 a 15 minutos con `GET` sin pago, por eso `GET /v1/:tool` responde 402. |
 
 ## Decisión pospuesta: plan de pago de Workers
 

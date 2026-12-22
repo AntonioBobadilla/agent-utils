@@ -1,14 +1,14 @@
 # Estado del proyecto
 
-Última actualización: 20 de diciembre de 2026.
+Última actualización: 21 de diciembre de 2026.
 
 ## Resumen
 
 Agent Utils es un portafolio de 10 micro-herramientas para agentes de IA. Cada llamada se cobra con **x402** (USDC en Base), y todo corre en **un solo Cloudflare Worker**.
 
-**Fase actual:** lanzado; en operación y medición. La construcción terminó, la API cobra dinero real en Base mainnet y el primer pago real ya se liquidó. Está publicada en el registro oficial de MCP, en Glama (fichas reclamadas) y en LobeHub, y en revisión en x402-list.com. El código es público en GitHub. A partir de aquí solo se hace mantenimiento (seguridad y dependencias) y publicación en canales; no se agregan herramientas hasta que haya datos de uso.
+**Fase actual:** lanzado; en operación y medición. La construcción terminó, la API cobra dinero real en Base mainnet y el primer pago real ya se liquidó. Está publicada en el registro oficial de MCP, en Glama (fichas reclamadas), en LobeHub y en x402-list.com. El código es público en GitHub. A partir de aquí solo se hace mantenimiento (seguridad y dependencias) y publicación en canales; no se agregan herramientas hasta que haya datos de uso.
 
-Falta confirmar que el cron diario corre en el plan gratuito, el resultado de x402-list.com y que la API aparezca en los catálogos x402 (Bazaar y Agentic.Market).
+Falta confirmar que el cron diario corre en el plan gratuito y que la API aparezca en los catálogos x402 (Bazaar y Agentic.Market).
 
 **Ingresos al 20-dic-2026:** solo el pago de prueba de 0.002 USDC hecho por el propio dueño. Todavía no hay pagadores externos, lo esperado el día del lanzamiento.
 
@@ -25,7 +25,7 @@ Falta confirmar que el cron diario corre en el plan gratuito, el resultado de x4
 | Código | https://github.com/AntonioBobadilla/agent-utils (público, licencia MIT) |
 | LobeHub | https://lobehub.com/mcp/antoniobobadilla-agent-utils (`/mcp/dev`) |
 | Glama | https://glama.ai/mcp/connectors/dev.agent-utils/dev-tools y `/web-tools` (reclamadas) |
-| x402-list.com | En revisión (solicitud `f2053be4-41c0-4e89-8dab-4ea7c0aa20a2`) |
+| x402-list.com | https://x402-list.com/services/agent-utils (aprobada el 21-dic-2026) |
 
 ## Herramientas
 
@@ -79,6 +79,7 @@ Todo se hizo el 20 de diciembre de 2026.
 20. **Métricas.** Cada llamada a una herramienta (REST, demo y MCP) se guarda en la base D1 `agent-utils-metrics`, sin IPs. `npm run metrics` arma el reporte semanal y lo cuadra con las transferencias de USDC que llegan a la wallet en Base. Empezó a registrar el 21-dic-2026; el pago real del 20-dic aparece solo en la cadena.
 21. **Métricas verificadas con un pago real (21-dic-2026).** Un pago de 0.002 USDC por `/v1/cron`, de la wallet pagadora de prueba a la de Rabby ([tx](https://basescan.org/tx/0xc30869cb4df718d5aaba8acf4772fd112be73d6fc44c160404dc71bb4c39ecf8)), quedó en D1 como `paid` con pagador, monto, transacción y red. El reporte lo contó como pago propio (no externo) y el cuadre con la cadena lo encontró en Base.
 22. **Precios por lote (21-dic-2026).** Las herramientas que procesan lotes subieron: paquetes y email a USD 0.01, permiso de rastreo, EOL y modelos LLM a USD 0.005. Las demás siguen en USD 0.002. Se actualizó la ficha de LobeHub (versión 0.2.0); x402-list y Glama leen los precios directamente de la API.
+23. **x402-list.com aprobada (21-dic-2026).** La ficha quedó publicada en https://x402-list.com/services/agent-utils. El revisor corrigió él mismo la descripción, de "$0.002 per call" a "from $0.002 to $0.01 per call", porque su sondeo ya veía los precios nuevos; no hubo que reenviar nada.
 
 ## Decisiones y por qué
 
@@ -125,7 +126,7 @@ Ninguna llave privada está en el repositorio.
 | Glama | **Publicado y reclamado** el 20-dic-2026: https://glama.ai/mcp/connectors/dev.agent-utils/dev-tools y https://glama.ai/mcp/connectors/dev.agent-utils/web-tools. Importadas del registro oficial; reclamadas por dominio con `/.well-known/glama.json`. |
 | x402 Bazaar | **Pendiente.** Se cataloga solo cuando Coinbase liquida pagos, y el 402 del `POST` trae el bloque `bazaar`. Revisado el 21-dic-2026, después de 2 pagos reales por `/v1/cron`: no aparece entre 52,027 recursos. Las 25 coincidencias con "agent-utils" son de otros servicios con el mismo nombre (por ejemplo `agent-utils.run402.com`), así que conviene buscar por `agent-utils.dev`. |
 | Agentic.Market | **Pendiente**: toma su catálogo del Bazaar. |
-| x402-list.com | **En revisión** desde el 20-dic-2026 (solicitud `f2053be4-41c0-4e89-8dab-4ea7c0aa20a2`). El resultado llega por correo. Al 21-dic-2026 todavía no aparece en su API pública. |
+| x402-list.com | **Publicado** el 21-dic-2026: https://x402-list.com/services/agent-utils (solicitud `f2053be4-41c0-4e89-8dab-4ea7c0aa20a2`). La descripción publicada ya trae los precios de $0.002 a $0.01. Uptime y precios los mide su sondeo; nombre, descripción, sitio, categoría y endpoints se cambian en https://x402-list.com/services/agent-utils/update con una prueba de dominio, y cada cambio pasa por revisión. |
 | MCP.so | **No publicado**: solo tiene opciones de pago. |
 | Smithery | **No aplica**: ahora es parte de Arcade, que ya no lista servidores de terceros. |
 | LobeHub | **Publicado** el 20-dic-2026: https://lobehub.com/mcp/antoniobobadilla-agent-utils (`/mcp/dev`). Una ficha por repositorio, así que `/mcp/web` no tiene ficha propia. |
@@ -135,12 +136,12 @@ Hay al menos 5 proyectos más llamados "agent-utils" en el registro oficial, var
 ## Pendientes
 
 1. **Revisar el cron diario (21-dic-2026).** Después de las 09:17 UTC, `last_sync` en `/health` debe dejar de ser `null`. Si sigue en `null`, el plan gratuito no alcanza: contratar el de pago (unos USD 5 al mes) o cargar los índices desde local. Ver la sección del plan de pago en el [README](../README.md).
-2. **Próximos días: revisar el x402 Bazaar y Agentic.Market.** Si después de unos días la API no aparece, investigar por qué; puede hacer falta más de un pago o un cambio en los metadatos. Revisar también el resultado de x402-list.com. Cuando x402-list apruebe la ficha, corregir su descripción, que todavía dice "$0.002 per call" (se cambia con `POST /api/v1/services/{slug}/request-update`, que pide el correo de contacto).
+2. **Próximos días: revisar el x402 Bazaar y Agentic.Market.** Si después de unos días la API no aparece, investigar por qué; puede hacer falta más de un pago o un cambio en los metadatos.
 3. **Próxima semana: actores de Apify** para las 2 o 3 herramientas con más uso.
 4. **Métricas:** correr `npm run metrics` cada semana (el reporte se guarda en `privado/metricas/`) y hacer las revisiones a los 90 días (20-mar-2027), 6 meses y 12 meses del lanzamiento. En la de 90 días, si no hay pagadores externos, se ajustan descripciones y listados sin agregar herramientas.
 5. **Actualizar los directorios cuando cambien las herramientas:** subir `version` en `package.json`, correr `npm run mcp:publish` y actualizar la ficha de LobeHub.
 
-Hechos: repositorio público en GitHub, ficha en LobeHub, fichas reclamadas en Glama, solicitud enviada a x402-list.com y 402 en `GET` para los directorios (20-dic-2026). Descartados: Smithery (ya no acepta servidores externos) y MCP.so (solo de pago).
+Hechos: repositorio público en GitHub, ficha en LobeHub, fichas reclamadas en Glama, solicitud enviada a x402-list.com y 402 en `GET` para los directorios (20-dic-2026); ficha de x402-list.com aprobada (21-dic-2026). Descartados: Smithery (ya no acepta servidores externos) y MCP.so (solo de pago).
 
 ## Limitaciones conocidas
 
