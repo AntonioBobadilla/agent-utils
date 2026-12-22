@@ -138,7 +138,14 @@ export function parseMcpMessages(text: string, contentType: string): unknown[] {
   }
 }
 
-type McpResult = { isError?: boolean; _meta?: Record<string, unknown> };
+type McpResult = { isError?: boolean; _meta?: Record<string, unknown>; content?: { type?: string; text?: string }[] };
+
+/**
+ * El SDK de MCP no responde a argumentos inválidos con un error JSON-RPC: devuelve un resultado con
+ * isError y un texto "Input validation error: ...", antes de pedir el pago. Es culpa del cliente.
+ */
+const isValidationError = (result: McpResult | undefined) =>
+  result?.isError === true && (result.content ?? []).some((c) => c?.text?.startsWith("Input validation error"));
 
 /** Clasifica la respuesta a un tools/call según lo que deja withX402 en result._meta. */
 export function mcpOutcome(messages: unknown[], id: string | number | undefined): { outcome: Outcome; status: number; settlement?: Settlement } {
@@ -149,6 +156,7 @@ export function mcpOutcome(messages: unknown[], id: string | number | undefined)
   const settled = meta["x402/payment-response"] as Settlement | undefined;
   if (settled) return { outcome: "paid", status: 200, settlement: settled };
   if (meta["x402/error"]) return { outcome: "unpaid_402", status: 402 };
+  if (isValidationError(msg.result)) return { outcome: "invalid", status: 400 };
   return msg.result?.isError ? { outcome: "error", status: 500 } : { outcome: "free", status: 200 };
 }
 

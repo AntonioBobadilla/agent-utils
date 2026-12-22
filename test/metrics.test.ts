@@ -67,6 +67,18 @@ describe("clasificación de llamadas", () => {
     const unpaid = parseMcpMessages(sse({ isError: true, _meta: { "x402/error": {} } }), "text/event-stream");
     expect(mcpOutcome(unpaid, 7)).toMatchObject({ outcome: "unpaid_402", status: 402 });
   });
+
+  it("cuenta como inválidos los argumentos que el SDK de MCP rechaza, y como error los demás isError", () => {
+    const sse = (result: unknown) => `event: message\ndata: ${JSON.stringify({ jsonrpc: "2.0", id: 7, result })}\n\n`;
+    const text = (t: string) => ({ isError: true, content: [{ type: "text", text: t }] });
+    const invalid = parseMcpMessages(
+      sse(text("Input validation error: Invalid arguments for tool check_crawl_permission: urls: Invalid input: expected array, received string")),
+      "text/event-stream",
+    );
+    expect(mcpOutcome(invalid, 7)).toEqual({ outcome: "invalid", status: 400 });
+    const failed = parseMcpMessages(sse(text("Failed to initialize: no supported payment kinds loaded from any facilitator.")), "text/event-stream");
+    expect(mcpOutcome(failed, 7)).toEqual({ outcome: "error", status: 500 });
+  });
 });
 
 describe("registro en D1", () => {
@@ -94,5 +106,17 @@ describe("registro en D1", () => {
     await res.text();
     const saved = await rows(1);
     expect(saved).toEqual([{ tool: "cron", channel: "mcp", method: "POST", outcome: "unpaid_402", status: 402, payer: null, amount: 0 }]);
+  });
+
+  it("guarda un tools/call de MCP con argumentos inválidos como inválido, no como error", async () => {
+    const res = await post(
+      "/mcp/web",
+      { jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "check_crawl_permission", arguments: { urls: "https://example.com" } } },
+      { accept: "application/json, text/event-stream", "mcp-protocol-version": "2025-06-18" },
+    );
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain("Input validation error");
+    const saved = await rows(1);
+    expect(saved).toEqual([{ tool: "crawl-permission", channel: "mcp", method: "POST", outcome: "invalid", status: 400, payer: null, amount: 0 }]);
   });
 });
